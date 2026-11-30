@@ -94,6 +94,62 @@ test('connection failure exposes neither the upstream body nor the key', async (
     error.status === 401 && !error.message.includes(key));
 });
 
+test('Gemini probe recovers when Google returns a temporary 503', async () => {
+  let attempts = 0;
+  const fetcher = async () => {
+    attempts++;
+    return attempts === 1
+      ? Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 })
+      : Response.json(routes.gemini.reply('OK'));
+  };
+  const reply = await testProvider('gemini', key, AbortSignal.timeout(5000), fetcher);
+  assert.equal(reply.output_text, 'OK');
+  assert.equal(attempts, 2);
+});
+
+test('Flash-Lite uses the Gemini adapter for probes and structured analysis', async () => {
+  const model = 'gemini-3.5-flash-lite';
+  const fetcher = async (url, options) => {
+    assert.equal(url, `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`);
+    assert.equal(options.headers['x-goog-api-key'], key);
+    return Response.json(routes.gemini.reply(jsonText));
+  };
+  assert.equal((await testProvider('gemini', key, undefined, fetcher, model)).output_text, jsonText);
+  const reply = await generate({
+    model, input: 'Question', instructions: 'Plan', max_output_tokens: 3000,
+    text: { format: { type: 'json_schema', schema } },
+  }, key, undefined, async (url, options) => {
+    assert.deepEqual(JSON.parse(options.body).generationConfig.responseJsonSchema, schema);
+    return fetcher(url, options);
+  });
+  assert.equal(reply.output_text, jsonText);
+});
+
+test('Gemini stops retrying when 503 persists', async () => {
+  let attempts = 0;
+  const fetcher = async () => {
+    attempts++;
+    return Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 });
+  };
+  await assert.rejects(testProvider('gemini', key, undefined, fetcher), { status: 503 });
+  assert.equal(attempts, 3);
+});
+
+test('Gemini does not retry credential errors or continue after cancellation', async () => {
+  for (const status of [403, 503]) {
+    const controller = new AbortController();
+    let attempts = 0;
+    const fetcher = async () => {
+      attempts++;
+      if (status === 503) controller.abort();
+      return new Response(null, { status });
+    };
+    await assert.rejects(testProvider('gemini', key, controller.signal, fetcher),
+      status === 403 ? { status } : { name: 'AbortError' });
+    assert.equal(attempts, 1);
+  }
+});
+
 test('keeps separate encrypted keys and persists the selected default across restarts', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'pbots-provider-test-'));
   try {
@@ -111,7 +167,13 @@ test('keeps separate encrypted keys and persists the selected default across res
     assert.equal(restored.key('claude'), key + '-claude');
     assert.equal(restored.status().defaultProvider, 'claude');
     assert.deepEqual(restored.status().providers.map(option => option.configured), [true, true, false]);
-    assert.doesNotMatch(JSON.stringify(restored.status()), /test-credential/);
+    await restored.save('gemini', key + '-gemini', 'gemini-3.5-flash-lite');
+    await restored.setDefault('gemini');
+    const withGemini = await openProviderSettings(path, 'secret');
+    assert.equal(withGemini.status().defaultProvider, 'gemini');
+    assert.equal(withGemini.status().providers.find(option => option.id === 'gemini').model, 'gemini-3.5-flash-lite');
+    assert.equal(withGemini.key('gemini'), key + '-gemini');
+    assert.doesNotMatch(JSON.stringify(withGemini.status()), /test-credential/);
   } finally {
     await rm(directory, { recursive: true });
   }

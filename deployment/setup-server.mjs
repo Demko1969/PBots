@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORKFLOW_FILES, CORE_WORKFLOW_IDS, PUBLISHED_IDS, OPENAI_CREDENTIAL_ID, WEBHOOK_CREDENTIAL_ID, secureWebhooks, prepareWorkflow, routeProviderRequests } from './workflows.mjs';
 
-import { isProvider, providerForModel } from '../ui/lib/provider-catalog.mjs';
+import { isProvider, providerForModel, providerProbeTimeoutMs, modelsForProvider, providers } from '../ui/lib/provider-catalog.mjs';
 import { generate, ProviderError, testProvider } from './provider-adapters.mjs';
 import { openProviderSettings, validProviderKey } from './provider-settings.mjs';
 
@@ -23,7 +23,7 @@ const authVersion = 2;
 const providerVersion = 1;
 const providerSettings = await openProviderSettings('/home/node/.n8n/pbots-providers.json', internalToken);
 let configured = await access(marker).then(() => true, () => false);
-let installing = false;
+let setupPhase = null;
 let shuttingDown = false;
 let child;
 let childExit;
@@ -43,7 +43,7 @@ function startN8n() {
     child.once('error', () => resolve(1));
   });
   childExit.then(result => {
-    if (!installing && !shuttingDown) {
+    if (!setupPhase && !shuttingDown) {
       console.error('n8n stopped unexpectedly; restarting the container.', result);
       process.exit(1);
     }
@@ -275,10 +275,15 @@ async function readBody(request, limit) {
   return data;
 }
 
-function providerFailure(status) {
+function providerFailure(error) {
+  if (error?.name === 'TimeoutError' || error?.cause?.name === 'TimeoutError') {
+    return 'AI sağlayıcısı zamanında yanıt vermedi. Lütfen tekrar deneyin.';
+  }
+  const status = error instanceof ProviderError ? error.status : 502;
   if ([401, 403, 404].includes(status)) return 'API anahtarını ve bu modele erişiminizi kontrol edin.';
   if ([402, 429].includes(status)) return 'Kota ve faturalandırma ayarlarınızı kontrol edin.';
   if (status === 409) return 'Önce bir API anahtarı kaydedin.';
+  if (status === 503) return 'AI hizmeti geçici olarak kullanılamıyor (503). Biraz sonra tekrar deneyin.';
   return 'Model yanıt vermedi. Bağlantıyı kontrol edip tekrar deneyin.';
 }
 
@@ -289,7 +294,9 @@ const server = createServer(async (request, response) => {
   if (typeof suppliedToken !== 'string' || !/^[a-f0-9]{64}$/.test(suppliedToken) ||
       !timingSafeEqual(Buffer.from(suppliedToken), Buffer.from(internalToken))) return json(response, 401, { error: 'Unauthorized.' });
   if (request.method === 'GET' && request.url === '/status') {
-    return json(response, 200, { configured, installing, connected: await ready(), ownerSetupRequired: await ownerSetupRequired(), error: lastError, ...providerSettings.status() });
+    const connected = await ready();
+    const ownerRequired = await ownerSetupRequired();
+    return json(response, 200, { configured, installing: setupPhase !== null, setupPhase, connected, ownerSetupRequired: ownerRequired, error: lastError, ...providerSettings.status() });
   }
   if (request.method === 'POST' && request.url === '/generate') {
     if (request.socket.remoteAddress !== '127.0.0.1') return json(response, 403, { error: 'Forbidden.' });
@@ -305,24 +312,28 @@ const server = createServer(async (request, response) => {
     }
   }
   if (request.method === 'POST' && request.url === '/providers') {
-    if (!configured || installing) return json(response, 409, { error: 'Önce kurulumu tamamlayın.' });
+    if (!configured || setupPhase) return json(response, 409, { error: 'Önce kurulumu tamamlayın.' });
     try {
-      const { provider, apiKey, action } = await readBody(request, 4096);
+      const { provider, apiKey, action, model } = await readBody(request, 4096);
       if (!isProvider(provider)) return json(response, 400, { error: 'Geçersiz sağlayıcı.' });
+      const selectedModel = model ?? providerSettings.status().providers.find(option => option.id === provider).model;
+      if (!modelsForProvider(provider).some(option => option.model === selectedModel)) {
+        return json(response, 400, { error: 'Geçersiz sağlayıcı veya model.' });
+      }
       const key = apiKey === undefined ? providerSettings.key(provider) : apiKey;
-      if (action === 'default' && providerSettings.key(provider)) await providerSettings.setDefault(provider);
+      if (action === 'default' && providerSettings.key(provider)) await providerSettings.setDefault(provider, selectedModel);
       else if ((action === 'test' || action === 'save') && validProviderKey(provider, key)) {
-        await testProvider(provider, key, AbortSignal.timeout(20_000));
-        if (action === 'save') await providerSettings.save(provider, key);
+        await testProvider(provider, key, AbortSignal.timeout(providerProbeTimeoutMs(provider)), undefined, selectedModel);
+        if (action === 'save') await providerSettings.save(provider, key, selectedModel);
       } else return json(response, 400, { error: 'Geçerli bir API anahtarı girin.' });
       return json(response, 200, providerSettings.status());
     } catch (error) {
-      return json(response, 502, { error: providerFailure(error instanceof ProviderError ? error.status : 502) });
+      return json(response, 502, { error: providerFailure(error) });
     }
   }
   if (request.method !== 'POST' || request.url !== '/configure') return json(response, 404, { error: 'Unknown action.' });
   if (configured) return json(response, 409, { error: 'Setup is already complete. Manage providers in Settings.' });
-  if (installing) return json(response, 409, { error: 'Setup is already running.' });
+  if (setupPhase) return json(response, 409, { error: 'Setup is already running.' });
   if (Date.now() - lastSetupAttempt < 10000) return json(response, 429, { error: 'Wait before retrying setup.' });
   if (!await ready()) return json(response, 503, { error: 'n8n is starting. Try again shortly.' });
   if (await ownerSetupRequired()) return json(response, 409, { error: 'Create your n8n owner account before entering the API key.' });
@@ -331,21 +342,28 @@ const server = createServer(async (request, response) => {
     const provider = body.provider ?? 'openai';
     const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
     if (!validProviderKey(provider, apiKey)) return json(response, 400, { error: 'Geçerli bir API anahtarı girin.' });
+    const model = body.model ?? providers[provider].model;
+    if (!modelsForProvider(provider).some(option => option.model === model)) {
+      return json(response, 400, { error: 'Geçersiz sağlayıcı veya model.' });
+    }
     // Reserve setup before yielding to prevent concurrent submissions.
-    if (installing || configured) return json(response, 409, { error: 'Setup is already running or complete.' });
-    installing = true;
+    if (setupPhase || configured) return json(response, 409, { error: 'Setup is already running or complete.' });
+    setupPhase = 'testing-provider';
     lastSetupAttempt = Date.now();
     lastError = '';
     try {
-      await testProvider(provider, apiKey, AbortSignal.timeout(20_000));
-      await providerSettings.save(provider, apiKey);
+      await testProvider(provider, apiKey, AbortSignal.timeout(providerProbeTimeoutMs(provider)), undefined, model);
+      await providerSettings.save(provider, apiKey, model);
       await providerSettings.setDefault(provider);
+      setupPhase = 'installing-workflows';
       await install();
       json(response, 200, { configured: true });
     } catch (error) {
-      lastError = providerFailure(error instanceof ProviderError ? error.status : 502);
+      lastError = setupPhase === 'installing-workflows'
+        ? 'n8n iş akışları kurulamadı. Lütfen tekrar deneyin.'
+        : providerFailure(error);
       json(response, 502, { error: lastError });
-    } finally { installing = false; }
+    } finally { setupPhase = null; }
   } catch { json(response, 400, { error: 'Invalid setup request.' }); }
 });
 server.requestTimeout = 30000;

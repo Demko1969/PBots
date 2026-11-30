@@ -1,4 +1,4 @@
-import { providers } from "../../../lib/provider-catalog.mjs";
+import { providerProbeTimeoutMs, providers } from "../../../lib/provider-catalog.mjs";
 import { NextRequest, NextResponse } from "next/server";
 import { checkRequest, readJson, internalHeaders, reserveRequest, RequestError } from "../../../lib/server-security";
 
@@ -36,8 +36,8 @@ export async function POST(request: NextRequest) {
     const managing = body.action === "save" || body.action === "test" || body.action === "default";
     const response = await fetch(`${process.env.SETUP_SERVICE_URL}/${managing ? "providers" : "configure"}`, {
       method: "POST", headers: await internalHeaders(),
-      body: JSON.stringify({ apiKey: body.apiKey, provider: body.provider, action: body.action }),
-      redirect: "error", signal: AbortSignal.timeout(managing ? 25_000 : 10 * 60 * 1000),
+      body: JSON.stringify({ apiKey: body.apiKey, provider: body.provider, model: body.model, action: body.action }),
+      redirect: "error", signal: AbortSignal.timeout(managing ? providerProbeTimeoutMs(body.provider) + 5000 : 10 * 60 * 1000),
     });
     return NextResponse.json(await response.json(), { status: response.status, headers: { "Cache-Control": "no-store" } });
   } catch (error) {

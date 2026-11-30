@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { providerForModel, providers } from '../ui/lib/provider-catalog.mjs';
 
 export class ProviderError extends Error {
@@ -96,11 +97,21 @@ const adapters = { openai: openaiRequest, claude: claudeRequest, gemini: geminiR
 export async function generate(input, key, signal, fetcher = fetch) {
   if (typeof input.model !== 'string' || !/^[a-z0-9][a-z0-9_.:-]{0,159}$/i.test(input.model)) throw new ProviderError(400);
   if (!key) throw new ProviderError(409);
-  const { url, headers, body, extract } = adapters[providerForModel(input.model)](input, key);
-  const response = await fetcher(url, {
+  const provider = providerForModel(input.model);
+  const { url, headers, body, extract } = adapters[provider](input, key);
+  const options = {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body), signal, redirect: 'error',
-  });
+  };
+  let response = await fetcher(url, options);
+  if (provider === 'gemini') {
+    for (const backoff of [750, 1500]) {
+      if (response.status !== 503) break;
+      await response.body?.cancel();
+      await delay(backoff + Math.random() * 250, undefined, { signal });
+      response = await fetcher(url, options);
+    }
+  }
   if (!response.ok) {
     await response.body?.cancel();
     throw new ProviderError(response.status);
@@ -110,9 +121,9 @@ export async function generate(input, key, signal, fetcher = fetch) {
   return { output_text: text, output: [{ type: 'message', content: [{ type: 'output_text', text }] }] };
 }
 
-export function testProvider(provider, key, signal, fetcher = fetch) {
+export function testProvider(provider, key, signal, fetcher = fetch, model = providers[provider].model) {
   return generate({
-    model: providers[provider].model,
+    model,
     instructions: 'Reply with OK.',
     input: 'Connection test.',
     max_output_tokens: 512,

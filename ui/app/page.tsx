@@ -11,7 +11,7 @@ import Image from "next/image";
 import { appRequest, brandLogo, robotSprite, isDemoTransport } from "../lib/app-request";
 import Setup, { type SetupStatus } from "../components/Setup";
 import { isTablePreview, MAX_CSV_BYTES, parseCsv, profileTable, tablePreviewFromContext, type TablePreview } from "../lib/table";
-import { isProvider, providers } from "../lib/provider-catalog.mjs";
+import { modelsForProvider, providers } from "../lib/provider-catalog.mjs";
 import { type Language } from "../lib/language";
 import { LanguageSelect, setupGuide, useMessages, WorkspaceLanguage } from "../lib/workspace-language";
 import { Fragment, type DragEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -735,10 +735,14 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
   const hasAttachment = !!(media || csvSource);
   const attachmentName = media?.file.name ?? csvSource?.name;
   const attachmentBlocked = readingCsv || !!csvError || !!csv.error;
-  const [providerChoice, setProviderChoice] = useState<ProviderId>();
+  const [modelChoice, setModelChoice] = useState<string>();
   const [appearance, setAppearance] = useState<Theme>("default");
   const configuredProviders = setup?.providers?.filter(option => option.configured) ?? [];
-  const nextProvider = configuredProviders.find(option => option.id === (providerChoice ?? setup?.defaultProvider)) ?? configuredProviders[0];
+  const configuredModels = configuredProviders.flatMap(option => option.id === "gemini"
+    ? modelsForProvider(option.id).map(model => ({ ...option, ...model }))
+    : [option]);
+  const nextProvider = configuredModels.find(option => option.model === modelChoice)
+    ?? configuredProviders.find(option => option.id === setup?.defaultProvider) ?? configuredProviders[0];
   const theme = appearance === "follow" ? demo ? "default" : nextProvider?.id ?? "default" : appearance;
   const failedAttempt = useRef<{ question: string; parentId?: string; provider: ProviderId; model: string } | undefined>(undefined);
   const [stage, setStage] = useState<Stage>("idle");
@@ -923,7 +927,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
         if (pending && !demo) void resumeEvaluation(pending, runs);
         return;
       }
-      setProviderChoice(undefined);
+      setModelChoice(undefined);
       failedAttempt.current = undefined;
       if (!demo) void followUpAttachment.loadAttachment(undefined);
       openSaved(completed, runs);
@@ -1062,7 +1066,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
       return;
     }
     if (!saved && attachmentBlocked) return;
-    if (!saved && !demo) setProviderChoice(current => current ?? provider);
+    if (!saved && !demo) setModelChoice(current => current ?? model);
 
     const isNewQuestion = !followUp;
     const failure = failedAttempt.current;
@@ -1319,10 +1323,10 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
   const composerModel = demo
     ? <span className="composer-model-label">{t(demoModelLabel)}</span>
     : <select className="composer-model" aria-label={t("Sonraki soru için sağlayıcı ve model")}
-        value={nextProvider?.id ?? ""} disabled={!configuredProviders.length}
-        onChange={event => { if (isProvider(event.target.value)) setProviderChoice(event.target.value); }}>
+        value={nextProvider?.model ?? ""} disabled={!configuredModels.length}
+        onChange={event => setModelChoice(event.target.value)}>
         {!configuredProviders.length && <option value="">{t("Sağlayıcı seçin")}</option>}
-        {configuredProviders.map(option => <option key={option.id} value={option.id}>{option.name} · {option.label}</option>)}
+        {configuredModels.map(option => <option key={option.model} value={option.model}>{option.name} · {option.label}</option>)}
       </select>;
   const modelMetadata = (run: SavedRun) => demo ? t(demoModelLabel)
     : run.localAnswer ? t("Yerel kısa yanıt") : savedModel(run) ?? t("Model bilgisi yok");
@@ -1471,7 +1475,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
                   historyOpenVersion.current++;
                   setOpeningHistory(false);
                   demoAttempt.current = undefined;
-                  setProviderChoice(undefined);
+                  setModelChoice(undefined);
                   failedAttempt.current = undefined;
                   setFollowUpQuestion("");
                   void followUpAttachment.loadAttachment(undefined);
