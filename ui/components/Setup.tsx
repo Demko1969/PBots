@@ -13,6 +13,7 @@ export type SetupStatus = {
   ownerSetupRequired?: boolean;
   configured?: boolean;
   installing?: boolean;
+  setupPhase?: "testing-provider" | "installing-workflows" | null;
   connected?: boolean;
   docsEnabled?: boolean;
   editorUrl?: string;
@@ -112,6 +113,10 @@ export default function Setup({ onStatus }: {
 
   if (!status?.enabled) return null;
   const ready = status.configured && status.connected && !status.installing;
+  let setupLabel = "Kurulumu tamamla";
+  if (saving || status.installing) {
+    setupLabel = status.setupPhase === "installing-workflows" ? "İş akışları kuruluyor…" : "AI sağlayıcısı test ediliyor…";
+  }
   return <section className={`setup-panel${ready ? " setup-ready" : ""}`} aria-live="polite">
     <h2>{ready ? t("Sistem hazır") : t("İlk kurulum")}</h2>
     {status.configured && !status.connected && <p>{t("Servis başlatılıyor…")}</p>}
@@ -131,7 +136,7 @@ export default function Setup({ onStatus }: {
       <input id="setup-key" type="password" autoComplete="off" spellCheck={false} autoCapitalize="none" value={apiKey}
         onChange={event => setApiKey(event.target.value)} disabled={saving || status.installing || status.ownerSetupRequired} required maxLength={512} />
       <button className="primary-button" disabled={!apiKey.trim() || saving || status.installing || !status.connected || status.ownerSetupRequired}>
-        {saving || status.installing ? t("İş akışları kuruluyor…") : t("Kurulumu tamamla")}
+        {t(setupLabel)}
       </button>
     </form>}
     {ready && <details className="provider-disclosure">

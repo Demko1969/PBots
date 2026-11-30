@@ -139,6 +139,8 @@ export const messages: Readonly<Record<string, readonly [english: string, french
   "n8n yönetici hesabı oluştur": ["Create the n8n owner account","Créer le compte administrateur n8n"],
   "OpenAI API anahtarı": ["OpenAI API key","Clé API OpenAI"],
   "İş akışları kuruluyor…": ["Installing workflows…","Installation des workflows…"],
+  "AI sağlayıcısı test ediliyor…": ["Testing the AI provider…", "Vérification du fournisseur d’IA…"],
+  "n8n iş akışları kurulamadı. Lütfen tekrar deneyin.": ["Could not install the n8n workflows. Try again.", "Impossible d’installer les workflows n8n. Réessayez."],
   "Kurulumu tamamla": ["Complete setup","Terminer la configuration"],
   "Kurulum belgeleri": ["Setup guides","Guides de configuration"],
   "OpenAI kurulum belgesi": ["OpenAI setup guide","Guide de configuration OpenAI"],

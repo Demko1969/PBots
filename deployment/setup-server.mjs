@@ -23,7 +23,7 @@ const authVersion = 2;
 const providerVersion = 1;
 const providerSettings = await openProviderSettings('/home/node/.n8n/pbots-providers.json', internalToken);
 let configured = await access(marker).then(() => true, () => false);
-let installing = false;
+let setupPhase = null;
 let shuttingDown = false;
 let child;
 let childExit;
@@ -43,7 +43,7 @@ function startN8n() {
     child.once('error', () => resolve(1));
   });
   childExit.then(result => {
-    if (!installing && !shuttingDown) {
+    if (!setupPhase && !shuttingDown) {
       console.error('n8n stopped unexpectedly; restarting the container.', result);
       process.exit(1);
     }
@@ -294,7 +294,9 @@ const server = createServer(async (request, response) => {
   if (typeof suppliedToken !== 'string' || !/^[a-f0-9]{64}$/.test(suppliedToken) ||
       !timingSafeEqual(Buffer.from(suppliedToken), Buffer.from(internalToken))) return json(response, 401, { error: 'Unauthorized.' });
   if (request.method === 'GET' && request.url === '/status') {
-    return json(response, 200, { configured, installing, connected: await ready(), ownerSetupRequired: await ownerSetupRequired(), error: lastError, ...providerSettings.status() });
+    const connected = await ready();
+    const ownerRequired = await ownerSetupRequired();
+    return json(response, 200, { configured, installing: setupPhase !== null, setupPhase, connected, ownerSetupRequired: ownerRequired, error: lastError, ...providerSettings.status() });
   }
   if (request.method === 'POST' && request.url === '/generate') {
     if (request.socket.remoteAddress !== '127.0.0.1') return json(response, 403, { error: 'Forbidden.' });
@@ -310,7 +312,7 @@ const server = createServer(async (request, response) => {
     }
   }
   if (request.method === 'POST' && request.url === '/providers') {
-    if (!configured || installing) return json(response, 409, { error: 'Önce kurulumu tamamlayın.' });
+    if (!configured || setupPhase) return json(response, 409, { error: 'Önce kurulumu tamamlayın.' });
     try {
       const { provider, apiKey, action } = await readBody(request, 4096);
       if (!isProvider(provider)) return json(response, 400, { error: 'Geçersiz sağlayıcı.' });
@@ -327,7 +329,7 @@ const server = createServer(async (request, response) => {
   }
   if (request.method !== 'POST' || request.url !== '/configure') return json(response, 404, { error: 'Unknown action.' });
   if (configured) return json(response, 409, { error: 'Setup is already complete. Manage providers in Settings.' });
-  if (installing) return json(response, 409, { error: 'Setup is already running.' });
+  if (setupPhase) return json(response, 409, { error: 'Setup is already running.' });
   if (Date.now() - lastSetupAttempt < 10000) return json(response, 429, { error: 'Wait before retrying setup.' });
   if (!await ready()) return json(response, 503, { error: 'n8n is starting. Try again shortly.' });
   if (await ownerSetupRequired()) return json(response, 409, { error: 'Create your n8n owner account before entering the API key.' });
@@ -337,20 +339,23 @@ const server = createServer(async (request, response) => {
     const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
     if (!validProviderKey(provider, apiKey)) return json(response, 400, { error: 'Geçerli bir API anahtarı girin.' });
     // Reserve setup before yielding to prevent concurrent submissions.
-    if (installing || configured) return json(response, 409, { error: 'Setup is already running or complete.' });
-    installing = true;
+    if (setupPhase || configured) return json(response, 409, { error: 'Setup is already running or complete.' });
+    setupPhase = 'testing-provider';
     lastSetupAttempt = Date.now();
     lastError = '';
     try {
       await testProvider(provider, apiKey, AbortSignal.timeout(providerProbeTimeoutMs(provider)));
       await providerSettings.save(provider, apiKey);
       await providerSettings.setDefault(provider);
+      setupPhase = 'installing-workflows';
       await install();
       json(response, 200, { configured: true });
     } catch (error) {
-      lastError = providerFailure(error);
+      lastError = setupPhase === 'installing-workflows'
+        ? 'n8n iş akışları kurulamadı. Lütfen tekrar deneyin.'
+        : providerFailure(error);
       json(response, 502, { error: lastError });
-    } finally { installing = false; }
+    } finally { setupPhase = null; }
   } catch { json(response, 400, { error: 'Invalid setup request.' }); }
 });
 server.requestTimeout = 30000;
