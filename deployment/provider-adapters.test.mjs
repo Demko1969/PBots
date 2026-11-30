@@ -94,6 +94,44 @@ test('connection failure exposes neither the upstream body nor the key', async (
     error.status === 401 && !error.message.includes(key));
 });
 
+test('Gemini probe recovers when Google returns a temporary 503', async () => {
+  let attempts = 0;
+  const fetcher = async () => {
+    attempts++;
+    return attempts === 1
+      ? Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 })
+      : Response.json(routes.gemini.reply('OK'));
+  };
+  const reply = await testProvider('gemini', key, AbortSignal.timeout(5000), fetcher);
+  assert.equal(reply.output_text, 'OK');
+  assert.equal(attempts, 2);
+});
+
+test('Gemini stops retrying when 503 persists', async () => {
+  let attempts = 0;
+  const fetcher = async () => {
+    attempts++;
+    return Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 });
+  };
+  await assert.rejects(testProvider('gemini', key, undefined, fetcher), { status: 503 });
+  assert.equal(attempts, 3);
+});
+
+test('Gemini does not retry credential errors or continue after cancellation', async () => {
+  for (const status of [403, 503]) {
+    const controller = new AbortController();
+    let attempts = 0;
+    const fetcher = async () => {
+      attempts++;
+      if (status === 503) controller.abort();
+      return new Response(null, { status });
+    };
+    await assert.rejects(testProvider('gemini', key, controller.signal, fetcher),
+      status === 403 ? { status } : { name: 'AbortError' });
+    assert.equal(attempts, 1);
+  }
+});
+
 test('keeps separate encrypted keys and persists the selected default across restarts', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'pbots-provider-test-'));
   try {

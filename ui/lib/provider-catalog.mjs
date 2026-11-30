@@ -9,6 +9,11 @@ export function isProvider(value) {
   return typeof value === "string" && Object.hasOwn(providers, value);
 }
 
+/** @param {unknown} provider */
+export function providerProbeTimeoutMs(provider) {
+  return provider === "gemini" ? 90_000 : 20_000;
+}
+
 /** The workflows carry the exact model ID in their existing model field. */
 export function providerForModel(/** @type {string} */ model) {
   if (model === providers.claude.model) return "claude";

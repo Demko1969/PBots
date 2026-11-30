@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORKFLOW_FILES, CORE_WORKFLOW_IDS, PUBLISHED_IDS, OPENAI_CREDENTIAL_ID, WEBHOOK_CREDENTIAL_ID, secureWebhooks, prepareWorkflow, routeProviderRequests } from './workflows.mjs';
 
-import { isProvider, providerForModel } from '../ui/lib/provider-catalog.mjs';
+import { isProvider, providerForModel, providerProbeTimeoutMs } from '../ui/lib/provider-catalog.mjs';
 import { generate, ProviderError, testProvider } from './provider-adapters.mjs';
 import { openProviderSettings, validProviderKey } from './provider-settings.mjs';
 
@@ -275,10 +275,15 @@ async function readBody(request, limit) {
   return data;
 }
 
-function providerFailure(status) {
+function providerFailure(error) {
+  if (error?.name === 'TimeoutError' || error?.cause?.name === 'TimeoutError') {
+    return 'AI sağlayıcısı zamanında yanıt vermedi. Lütfen tekrar deneyin.';
+  }
+  const status = error instanceof ProviderError ? error.status : 502;
   if ([401, 403, 404].includes(status)) return 'API anahtarını ve bu modele erişiminizi kontrol edin.';
   if ([402, 429].includes(status)) return 'Kota ve faturalandırma ayarlarınızı kontrol edin.';
   if (status === 409) return 'Önce bir API anahtarı kaydedin.';
+  if (status === 503) return 'AI hizmeti geçici olarak kullanılamıyor (503). Biraz sonra tekrar deneyin.';
   return 'Model yanıt vermedi. Bağlantıyı kontrol edip tekrar deneyin.';
 }
 
@@ -312,12 +317,12 @@ const server = createServer(async (request, response) => {
       const key = apiKey === undefined ? providerSettings.key(provider) : apiKey;
       if (action === 'default' && providerSettings.key(provider)) await providerSettings.setDefault(provider);
       else if ((action === 'test' || action === 'save') && validProviderKey(provider, key)) {
-        await testProvider(provider, key, AbortSignal.timeout(20_000));
+        await testProvider(provider, key, AbortSignal.timeout(providerProbeTimeoutMs(provider)));
         if (action === 'save') await providerSettings.save(provider, key);
       } else return json(response, 400, { error: 'Geçerli bir API anahtarı girin.' });
       return json(response, 200, providerSettings.status());
     } catch (error) {
-      return json(response, 502, { error: providerFailure(error instanceof ProviderError ? error.status : 502) });
+      return json(response, 502, { error: providerFailure(error) });
     }
   }
   if (request.method !== 'POST' || request.url !== '/configure') return json(response, 404, { error: 'Unknown action.' });
@@ -337,13 +342,13 @@ const server = createServer(async (request, response) => {
     lastSetupAttempt = Date.now();
     lastError = '';
     try {
-      await testProvider(provider, apiKey, AbortSignal.timeout(20_000));
+      await testProvider(provider, apiKey, AbortSignal.timeout(providerProbeTimeoutMs(provider)));
       await providerSettings.save(provider, apiKey);
       await providerSettings.setDefault(provider);
       await install();
       json(response, 200, { configured: true });
     } catch (error) {
-      lastError = providerFailure(error instanceof ProviderError ? error.status : 502);
+      lastError = providerFailure(error);
       json(response, 502, { error: lastError });
     } finally { installing = false; }
   } catch { json(response, 400, { error: 'Invalid setup request.' }); }
