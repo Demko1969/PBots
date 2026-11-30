@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORKFLOW_FILES, CORE_WORKFLOW_IDS, PUBLISHED_IDS, OPENAI_CREDENTIAL_ID, WEBHOOK_CREDENTIAL_ID, secureWebhooks, prepareWorkflow, routeProviderRequests } from './workflows.mjs';
 
-import { isProvider, providerForModel, providerProbeTimeoutMs } from '../ui/lib/provider-catalog.mjs';
+import { isProvider, providerForModel, providerProbeTimeoutMs, modelsForProvider, providers } from '../ui/lib/provider-catalog.mjs';
 import { generate, ProviderError, testProvider } from './provider-adapters.mjs';
 import { openProviderSettings, validProviderKey } from './provider-settings.mjs';
 
@@ -314,13 +314,17 @@ const server = createServer(async (request, response) => {
   if (request.method === 'POST' && request.url === '/providers') {
     if (!configured || setupPhase) return json(response, 409, { error: 'Önce kurulumu tamamlayın.' });
     try {
-      const { provider, apiKey, action } = await readBody(request, 4096);
+      const { provider, apiKey, action, model } = await readBody(request, 4096);
       if (!isProvider(provider)) return json(response, 400, { error: 'Geçersiz sağlayıcı.' });
+      const selectedModel = model ?? providerSettings.status().providers.find(option => option.id === provider).model;
+      if (!modelsForProvider(provider).some(option => option.model === selectedModel)) {
+        return json(response, 400, { error: 'Geçersiz sağlayıcı veya model.' });
+      }
       const key = apiKey === undefined ? providerSettings.key(provider) : apiKey;
-      if (action === 'default' && providerSettings.key(provider)) await providerSettings.setDefault(provider);
+      if (action === 'default' && providerSettings.key(provider)) await providerSettings.setDefault(provider, selectedModel);
       else if ((action === 'test' || action === 'save') && validProviderKey(provider, key)) {
-        await testProvider(provider, key, AbortSignal.timeout(providerProbeTimeoutMs(provider)));
-        if (action === 'save') await providerSettings.save(provider, key);
+        await testProvider(provider, key, AbortSignal.timeout(providerProbeTimeoutMs(provider)), undefined, selectedModel);
+        if (action === 'save') await providerSettings.save(provider, key, selectedModel);
       } else return json(response, 400, { error: 'Geçerli bir API anahtarı girin.' });
       return json(response, 200, providerSettings.status());
     } catch (error) {
@@ -338,14 +342,18 @@ const server = createServer(async (request, response) => {
     const provider = body.provider ?? 'openai';
     const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
     if (!validProviderKey(provider, apiKey)) return json(response, 400, { error: 'Geçerli bir API anahtarı girin.' });
+    const model = body.model ?? providers[provider].model;
+    if (!modelsForProvider(provider).some(option => option.model === model)) {
+      return json(response, 400, { error: 'Geçersiz sağlayıcı veya model.' });
+    }
     // Reserve setup before yielding to prevent concurrent submissions.
     if (setupPhase || configured) return json(response, 409, { error: 'Setup is already running or complete.' });
     setupPhase = 'testing-provider';
     lastSetupAttempt = Date.now();
     lastError = '';
     try {
-      await testProvider(provider, apiKey, AbortSignal.timeout(providerProbeTimeoutMs(provider)));
-      await providerSettings.save(provider, apiKey);
+      await testProvider(provider, apiKey, AbortSignal.timeout(providerProbeTimeoutMs(provider)), undefined, model);
+      await providerSettings.save(provider, apiKey, model);
       await providerSettings.setDefault(provider);
       setupPhase = 'installing-workflows';
       await install();

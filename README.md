@@ -32,7 +32,7 @@ In the Docker installation, open **Settings → AI providers** to test and save 
 | --- | --- |
 | OpenAI | `gpt-5-mini` |
 | Claude | `claude-sonnet-5-5` |
-| Gemini | `gemini-3.8-flash` |
+| Gemini | `gemini-3.8-flash`, `gemini-3.5-flash-lite` |
 
 **Settings → Appearance** is available in the Live app and Demo. Choose PBots Default, a provider palette, or Follow model. The last choice follows the next question’s provider in Live and uses PBots Default in Demo.
 

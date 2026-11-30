@@ -121,9 +121,9 @@ export async function generate(input, key, signal, fetcher = fetch) {
   return { output_text: text, output: [{ type: 'message', content: [{ type: 'output_text', text }] }] };
 }
 
-export function testProvider(provider, key, signal, fetcher = fetch) {
+export function testProvider(provider, key, signal, fetcher = fetch, model = providers[provider].model) {
   return generate({
-    model: providers[provider].model,
+    model,
     instructions: 'Reply with OK.',
     input: 'Connection test.',
     max_output_tokens: 512,

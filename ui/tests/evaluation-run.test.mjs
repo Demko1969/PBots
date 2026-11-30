@@ -353,7 +353,7 @@ test("captures each provider and model across stages while changing selection fo
     return stage === "plan" ? { ...output, model: "spoofed-model", openaiModel: "spoofed-model" } : output;
   };
   let next = { provider: "openai", model: "gpt-5-mini" };
-  first.dependencies.onProgress = () => { next = { provider: "gemini", model: "gemini-3.8-flash" }; };
+  first.dependencies.onProgress = () => { next = { provider: "gemini", model: "gemini-3.5-flash-lite" }; };
   const { run } = await runEvaluation({ ...first.input, ...next }, first.dependencies);
   assert.ok(first.requests.every(({ payload }) => payload.provider === "openai" && payload.openaiModel === "gpt-5-mini"));
 
@@ -364,9 +364,9 @@ test("captures each provider and model across stages while changing selection fo
   assert.notEqual(run.requestKey, second.requestKey);
   assert.equal(second.parentRunId, run.id);
   assert.equal(second.provider, "gemini");
-  assert.equal(second.model, "gemini-3.8-flash");
+  assert.equal(second.model, "gemini-3.5-flash-lite");
   assert.match(followUp.requests[0].payload.question, /Stok hedefini/);
-  assert.ok(followUp.requests.every(({ payload }) => payload.provider === "gemini" && payload.openaiModel === "gemini-3.8-flash"));
+  assert.ok(followUp.requests.every(({ payload }) => payload.provider === "gemini" && payload.openaiModel === "gemini-3.5-flash-lite"));
 });
 
 test("resumes the saved pair and can explicitly restart with another provider from Planner", async () => {

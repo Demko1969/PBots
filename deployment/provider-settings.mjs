@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
-import { isProvider, providers } from '../ui/lib/provider-catalog.mjs';
+import { isProvider, modelsForProvider, providers } from '../ui/lib/provider-catalog.mjs';
 
 export async function openProviderSettings(path, secret) {
   const key = createHash('sha256').update('PBots provider settings\0').update(secret).digest();
@@ -34,13 +34,20 @@ export async function openProviderSettings(path, secret) {
     key: provider => settings.keys[provider],
     status: () => ({
       defaultProvider: settings.defaultProvider ?? null,
-      providers: Object.entries(providers).map(([id, info]) => ({ id, ...info, configured: !!settings.keys[id] })),
+      providers: Object.entries(providers).map(([id, info]) => ({
+        id, ...(modelsForProvider(id).find(option => option.model === settings.models?.[id]) ?? info),
+        configured: !!settings.keys[id],
+      })),
     }),
-    save: (provider, apiKey) => update(next => {
+    save: (provider, apiKey, model) => update(next => {
       next.keys[provider] = apiKey;
+      if (model) (next.models ??= {})[provider] = model;
       next.defaultProvider ??= provider;
     }),
-    setDefault: provider => update(next => { next.defaultProvider = provider; }),
+    setDefault: (provider, model) => update(next => {
+      next.defaultProvider = provider;
+      if (model) (next.models ??= {})[provider] = model;
+    }),
   };
 }
 

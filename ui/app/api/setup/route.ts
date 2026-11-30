@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const managing = body.action === "save" || body.action === "test" || body.action === "default";
     const response = await fetch(`${process.env.SETUP_SERVICE_URL}/${managing ? "providers" : "configure"}`, {
       method: "POST", headers: await internalHeaders(),
-      body: JSON.stringify({ apiKey: body.apiKey, provider: body.provider, action: body.action }),
+      body: JSON.stringify({ apiKey: body.apiKey, provider: body.provider, model: body.model, action: body.action }),
       redirect: "error", signal: AbortSignal.timeout(managing ? providerProbeTimeoutMs(body.provider) + 5000 : 10 * 60 * 1000),
     });
     return NextResponse.json(await response.json(), { status: response.status, headers: { "Cache-Control": "no-store" } });
