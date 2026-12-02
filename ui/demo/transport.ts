@@ -1,8 +1,6 @@
-import logo from "../public/ortak-akil-lens.svg?inline";
 import { demoHistory } from "./history";
 import { questions, scenario, scriptStep, ticketEvidence } from "./scenario";
 
-export const brandLogo = logo;
 export const isDemoTransport = true;
 export const robotSprite = "";
 

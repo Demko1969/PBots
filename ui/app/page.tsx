@@ -8,7 +8,7 @@ import { conversationBefore } from "../lib/conversation";
 import { canShowStoredDiagram } from "../lib/judge-review";
 import { historyGroupKey, historyTime, type HistoryDeletion } from "../lib/history-groups";
 import Image from "next/image";
-import { appRequest, brandLogo, robotSprite, isDemoTransport } from "../lib/app-request";
+import { appRequest, robotSprite, isDemoTransport } from "../lib/app-request";
 import Setup, { type SetupStatus } from "../components/Setup";
 import { isTablePreview, MAX_CSV_BYTES, parseCsv, profileTable, tablePreviewFromContext, type TablePreview } from "../lib/table";
 import { modelsForProvider, providers } from "../lib/provider-catalog.mjs";
@@ -85,11 +85,11 @@ const themeChoices = {
   openai: "OpenAI",
   claude: "Claude",
   gemini: "Gemini",
-  follow: "Modeli izle",
 } as const;
-type Theme = keyof typeof themeChoices;
+type Palette = keyof typeof themeChoices;
+type Appearance = Palette | "follow";
 
-function isTheme(value: string): value is Theme {
+function isPalette(value: string): value is Palette {
   return Object.hasOwn(themeChoices, value);
 }
 
@@ -736,14 +736,14 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
   const attachmentName = media?.file.name ?? csvSource?.name;
   const attachmentBlocked = readingCsv || !!csvError || !!csv.error;
   const [modelChoice, setModelChoice] = useState<string>();
-  const [appearance, setAppearance] = useState<Theme>("default");
+  const [appearance, setAppearance] = useState<Appearance>("default");
   const configuredProviders = setup?.providers?.filter(option => option.configured) ?? [];
   const configuredModels = configuredProviders.flatMap(option => option.id === "gemini"
     ? modelsForProvider(option.id).map(model => ({ ...option, ...model }))
     : [option]);
   const nextProvider = configuredModels.find(option => option.model === modelChoice)
     ?? configuredProviders.find(option => option.id === setup?.defaultProvider) ?? configuredProviders[0];
-  const theme = appearance === "follow" ? demo ? "default" : nextProvider?.id ?? "default" : appearance;
+  const theme = appearance === "follow" ? nextProvider?.id ?? "default" : appearance;
   const failedAttempt = useRef<{ question: string; parentId?: string; provider: ProviderId; model: string } | undefined>(undefined);
   const [stage, setStage] = useState<Stage>("idle");
   const isBusy = ["planning", "working", "judging"].includes(stage);
@@ -819,11 +819,11 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
     const restore = window.setTimeout(() => {
       try {
         const stored = localStorage.getItem("pbots.appearance");
-        if (stored && isTheme(stored)) setAppearance(stored);
+        if (stored && (isPalette(stored) || (!demo && stored === "follow"))) setAppearance(stored);
       } catch { /* The current theme still works without browser storage. */ }
     }, 0);
     return () => window.clearTimeout(restore);
-  }, []);
+  }, [demo]);
 
   useEffect(() => {
     const settings = document.getElementById("evaluation-settings");
@@ -1381,11 +1381,12 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
       <label htmlFor="appearance-theme">{t("Görünüm")}</label>
       <select id="appearance-theme" value={appearance} onChange={event => {
         const value = event.target.value;
-        if (!isTheme(value)) return;
+        if (!isPalette(value) && (demo || value !== "follow")) return;
         setAppearance(value);
         try { localStorage.setItem("pbots.appearance", value); } catch { /* Appearance is still applied. */ }
       }}>
         {Object.entries(themeChoices).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
+        {!demo && <option value="follow">{t("Modeli izle")}</option>}
       </select>
       {demo && <small>{t(demoModelLabel)}</small>}
     </div>
@@ -1453,7 +1454,11 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
       )}
       <header className="topbar">
         <div className="brand">
-          <Image className="brand-logo" src={brandLogo} width={44} height={44} alt="" priority unoptimized />
+          <svg className="brand-logo" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="16" cy="22" r="12" fill="var(--ink)" />
+            <circle cx="28" cy="22" r="12" fill="var(--blue)" />
+            <path d="M22 11.61a12 12 0 0 1 0 20.78 12 12 0 0 1 0-20.78Z" fill="var(--blue-soft)" />
+          </svg>
           <span className="brand-name">PBots</span>
         </div>
         <LanguageSelect />

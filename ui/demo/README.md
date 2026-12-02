@@ -15,7 +15,7 @@ stay on the same turn.
 4. Ask how to set an alert before the ticket’s SLA deadline. The installation
    guide appears after the last answer.
 
-**Settings** shows the fixed sample model. The CSV is downloadable from the
+**Settings** offers four appearance palettes and shows a generic model label. The CSV is downloadable from the
 attachment menu. All four turns run locally in the browser with prepared
 answers. There are no model calls, API credentials, or visitor uploads.
 
@@ -34,8 +34,7 @@ project path, serve `index.html` and `assets/` under `/ortak-akil/`.
 
 ## Publish to GitHub Pages
 
-The Pages workflow builds and tests the demo on pull requests. To publish,
-set **Settings → Pages → Source → GitHub Actions** in `Demko1969/ortak-akil`.
-After merging the workflow into the default branch, run **Actions → Ortak Akıl
-web demo → Run workflow** on that branch and verify the [Pages
-site](https://demko1969.github.io/PBots/).
+The Pages workflow builds and tests the demo on pull requests and on every push
+to `main`. Set **Settings → Pages → Source → GitHub Actions** in `Demko1969/PBots`
+to publish the demo automatically after the checks pass on `main`. You can also
+run **Actions → Ortak Akıl web demo → Run workflow** on `main`.

@@ -31,6 +31,8 @@ test("server-renders the multi-agent workspace", async () => {
   assert.ok(html.indexOf("Run the experts") < html.indexOf("id=\"evaluation-settings\""));
   assert.match(html, /Run the experts/);
   assert.match(html, /<select[^>]+aria-label="Provider and model for the next question"/);
+  assert.match(html, /<main[^>]+data-theme="default"/);
+  assert.match(html, /<svg[^>]+class="brand-logo"[^>]+aria-hidden="true">/);
   assert.match(html, /<select[^>]+id="appearance-theme"/);
   for (const theme of ["PBots Default", "OpenAI", "Claude", "Gemini", "Follow model"]) {
     assert.match(html, new RegExp(`>${theme}</option>`));
