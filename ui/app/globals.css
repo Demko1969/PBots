@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #064e68;
-  --muted: #526d7d;
-  --paper: #f5fbff;
+  --ink: #152f3b;
+  --muted: #49606c;
+  --paper: #f3f8fa;
   --card: #ffffff;
-  --line: #d5e7f0;
-  --blue: #007da8;
+  --line: #d0e0e7;
+  --blue: #006987;
   --blue-soft: #e1f5fc;
   --success: #167b70;
   --success-soft: #e0f3ef;
   --button-hover-fill: #d7eee3;
   --button-hover-ink: #176b47;
   --navy: #00536f;
-  --topbar-height: 76px;
+  --topbar-height: 64px;
+  --control-radius: 9px;
+  --panel-radius: 14px;
   --popup-duration: 180ms;
   --popup-easing: cubic-bezier(.2, .7, .3, 1);
 }
@@ -24,7 +26,7 @@ body {
   margin: 0;
   background: #fff;
   color: var(--ink);
-  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 button, textarea, input, select { font: inherit; }
@@ -41,24 +43,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
   inherits: false;
   initial-value: #eaf8ff;
 }
-@property --theme-gradient-end {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: #d2f1fc;
-}
 
 .app-shell {
-  --composer-surface: rgb(245 251 255 / 94%);
+  --composer-surface: #fff;
   --thought-stroke: #6ca8cd;
   --thought-pulse: #147dc0;
   --thinking-border: #a6cefa;
   --thinking-surface: #e5f1ff;
   --thinking-ink: #1672db;
-  --layout-edge: clamp(10px, 2vw, 24px);
+  --layout-edge: clamp(12px, 2.8vw, 40px);
   --layout-top: clamp(12px, 2.5dvh, 28px);
   min-height: 100vh;
   color: var(--ink);
-  background: linear-gradient(180deg, #fff 36%, var(--theme-wash, #eaf8ff) 75%, var(--theme-gradient-end, #d2f1fc));
+  background: linear-gradient(180deg, #fff, var(--theme-wash, #ecf5f8));
 }
 .app-shell[data-theme="openai"] {
   --ink: #24443b;
@@ -68,9 +65,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   --blue: #14684e;
   --blue-soft: #dbf0e6;
   --navy: #17523f;
-  --composer-surface: #f6fbf8f0;
+  --composer-surface: #fcfffc;
   --theme-wash: #e9f7ef;
-  --theme-gradient-end: #cdebdc;
 }
 .app-shell[data-theme="claude"] {
   --ink: #582e21;
@@ -80,21 +76,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
   --blue: #a0492d;
   --blue-soft: #fbe8dc;
   --navy: #743622;
-  --composer-surface: #fff9f5f0;
+  --composer-surface: #fffcfa;
   --theme-wash: #fff2ea;
-  --theme-gradient-end: #f6d8c6;
 }
 .app-shell[data-theme="gemini"] {
-  --ink: #343067;
-  --muted: #5e5b80;
-  --paper: #f9f8ff;
-  --line: #dfdbf1;
-  --blue: #5244b4;
-  --blue-soft: #eae7ff;
-  --navy: #403383;
-  --composer-surface: #f9f8fff0;
-  --theme-wash: #f0eeff;
-  --theme-gradient-end: #ddd8fa;
+  --ink: #203457;
+  --muted: #475d79;
+  --paper: #f4f8ff;
+  --line: #d3e0f3;
+  --blue: #2459a4;
+  --blue-soft: #e1ecfd;
+  --navy: #214782;
+  --composer-surface: #fbfdff;
+  --theme-wash: #edf4fe;
 }
 .app-shell[data-theme]:not([data-theme="default"]) {
   --thought-stroke: var(--blue);
@@ -105,8 +99,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .topbar {
   height: var(--topbar-height);
-  padding: 0 clamp(22px, 4vw, 68px);
-  padding-inline-start: var(--layout-edge);
+  padding: 0 var(--layout-edge);
   gap: 12px;
   display: flex;
   align-items: center;
@@ -127,8 +120,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .brand-name {
   color: var(--ink);
-  font-size: clamp(21px, 2.6vw, 27px);
-  font-weight: 800;
+  font-size: clamp(21px, 2.6vw, 25px);
+  font-weight: 750;
   letter-spacing: -.045em;
   line-height: 1.1;
   white-space: nowrap;
@@ -476,7 +469,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .setup-panel h2 { margin-top: 0; }
 .setup-panel p, .setup-panel small { line-height: 1.6; color: var(--muted); }
 .setup-panel form { display: grid; gap: 12px; max-width: 520px; margin-bottom: 16px; }
-.setup-panel input { padding: 12px; border: 1px solid var(--line); width: 100%; }
+.setup-panel input { padding: 12px; border: 1px solid var(--line); border-radius: var(--control-radius); width: 100%; }
 .setup-panel details { margin-top: 20px; }
 .setup-panel summary { cursor: pointer; }
 
@@ -549,12 +542,12 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   align-items: start;
   gap: clamp(8px, 2.5vw, 36px);
   min-height: calc(100dvh - var(--topbar-height));
-  padding: var(--layout-top) clamp(12px, 4vw, 56px) var(--layout-top) var(--layout-edge);
+  padding: var(--layout-top) var(--layout-edge);
 }
 .evaluation-main {
   align-self: stretch;
   justify-self: center;
-  width: min(100%, 1260px);
+  width: min(100%, 52rem);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -562,7 +555,12 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .evaluation-main > .question-area:not([hidden]) { width: 100%; margin: auto 0 0; }
 .evaluation-layout .question-area { padding: 0; overflow: visible; }
 .evaluation-layout .question-area::before { display: none; }
-.evaluation-layout .question-form label[for="question"] { font-size: 1.1rem; }
+.evaluation-layout .question-form label[for="question"] {
+  margin: 0;
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 650;
+}
 .evaluation-options summary, .agent-rail summary { cursor: pointer; font-weight: 700; }
 .evaluation-options { border-top: 1px solid var(--line); padding-top: 12px; }
 .evaluation-layout .workspace { margin-top: 20px; border: 1px solid var(--line); border-radius: 12px; }
@@ -847,6 +845,16 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   gap: 6px;
   margin: 0;
 }
+.result-toolbar .result-exports { padding-inline-start: .4rem; border-inline-start: 1px solid var(--line); }
+.result-toolbar :is(.result-experts button, .result-export) {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+.evaluation-layout .result-panel + .thread-entry,
+.evaluation-layout .thread-entry + .thread-entry,
+.evaluation-layout .thread-entry + .result-panel {
+  border-block-start: 1px solid var(--line);
+}
 .result-experts .discussion-center {
   display: grid;
   place-items: center;
@@ -883,30 +891,90 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   to { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 0; }
 }
 
-.question-examples {
+.workspace-skip {
+  position: fixed;
+  z-index: 30;
+  inset: .5rem auto auto var(--layout-edge);
+  padding: .65rem 1rem;
+  border-radius: var(--control-radius);
+  background: var(--card);
+  color: var(--blue);
+  translate: 0 -160%;
+}
+.workspace-skip:focus { translate: 0; }
+.app-shell :where(button, a, input, select, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.workspace-intro {
   flex: 1;
   display: grid;
-  place-items: center;
-  padding: clamp(4px, 2dvh, 24px) clamp(8px, 3vw, 24px);
-  text-align: center;
-  color: var(--muted);
-  font-size: clamp(1.15rem, 2.5vw, 1.85rem);
+  align-content: center;
+  justify-items: start;
+  gap: clamp(1.5rem, 5dvh, 3.25rem);
+  padding: clamp(1.75rem, 7dvh, 4rem) 0;
+}
+.workspace-intro h1 {
+  max-inline-size: 15ch;
+  margin: 0;
+  font-size: clamp(2.35rem, 6vw, 4.875rem);
+  font-weight: 700;
+  line-height: .99;
+  letter-spacing: -.06em;
   text-wrap: balance;
 }
-.question-examples p { grid-area: 1 / 1; max-width: min(100%, 36ch); margin: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .question-examples p:not(:first-child) { display: none; }
+.workspace-intro p {
+  max-inline-size: 45ch;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  line-height: 1.5;
 }
+.workspace-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  overflow: clip;
+  background: radial-gradient(circle, var(--line) 1px, transparent 1px) var(--card) center / 14px 14px;
+  list-style: none;
+}
+.workspace-flow li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: .5rem;
+  padding: .8rem .35rem;
+  background: color-mix(in srgb, var(--card) 67%, transparent);
+  text-align: center;
+  font-size: clamp(.72rem, 1.8vw, .875rem);
+  font-weight: 650;
+  line-height: 1.3;
+}
+.workspace-flow li + li { border-inline-start: 1px solid var(--line); }
+.workspace-flow-mark {
+  display: flex;
+  align-items: center;
+  min-block-size: 34px;
+  color: var(--blue);
+  --robot-fill: var(--blue-soft);
+}
+.workspace-flow-crew .robot-icon { inline-size: clamp(20px, 4vw, 29px); }
 @media (prefers-reduced-motion: no-preference) {
-  .question-examples p {
-    visibility: hidden;
-    animation: question-example 24s linear infinite;
+  .workspace-intro[data-enter] { animation: workspace-enter 300ms var(--popup-easing) both; }
+  @keyframes workspace-enter {
+    from { opacity: 0; translate: 0 6px; }
   }
-  @keyframes question-example {
-    0% { visibility: visible; opacity: 0; }
-    4%, 21% { visibility: visible; opacity: 1; }
-    25%, 100% { visibility: hidden; opacity: 0; }
-  }
+}
+@media (max-width: 760px) {
+  .workspace-intro { padding-block-start: 3.75rem; }
+}
+@media (max-height: 650px) {
+  .evaluation-layout:has(.workspace-intro) { height: auto; }
+  .workspace-intro h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
 }
 
 .evaluation-layout .workspace {
@@ -981,7 +1049,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 
 .evaluation-layout .question-card {
-  --composer-inline-padding: clamp(4px, calc(1.6vw - 8px), 8px);
+  --composer-inline-padding: clamp(10px, 2vw, 18px);
   --composer-background: var(--composer-surface);
   position: relative;
   flex-shrink: 0;
@@ -989,13 +1057,14 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   width: 100%;
   padding: 12px var(--composer-inline-padding);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--panel-radius);
   background: var(--composer-background);
-  box-shadow: none;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 7%, transparent);
 }
 .evaluation-layout .thread-composer[data-busy="true"] {
   background: transparent;
   border-color: transparent;
+  box-shadow: none;
 }
 .composer-form { display: grid; gap: 4px; }
 .composer-form textarea,
@@ -1018,7 +1087,11 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   line-height: 1.5;
 }
 .composer-form textarea::placeholder { color: var(--muted); }
-.question-card:has(.composer-form textarea:focus-visible) { border-color: var(--blue); }
+.evaluation-layout #question:focus-visible, .composer-form textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  border-radius: var(--control-radius);
+}
 .composer-tools {
   display: flex;
   align-items: center;
@@ -1026,6 +1099,28 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   min-width: 0;
 }
 .composer-tools .symbol-send { margin-inline-start: auto; }
+.primary-button.symbol-send.workspace-run {
+  inline-size: auto;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  block-size: auto;
+  gap: .5rem;
+  padding: .5rem .85rem;
+  border-radius: var(--control-radius);
+  background: var(--blue);
+  color: #fff;
+  font-size: .85rem;
+  line-height: 1.2;
+}
+.workspace-run .send-symbol { inline-size: 20px; flex: none; }
+.app-shell .workspace-run:enabled:is(:hover, :focus-visible) {
+  background: var(--button-hover-fill);
+  color: var(--button-hover-ink);
+}
+.app-shell .workspace-run:active:enabled { transform: translateY(1px); }
+@media (max-width: 420px) {
+  .composer-tools { flex-wrap: wrap; }
+}
 .composer-tools .settings-toggle {
   width: 44px;
   height: 44px;
@@ -1104,7 +1199,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .evaluation-layout .run-history {
   --history-width: clamp(15rem, 26vw, 19rem);
   position: relative;
-  inline-size: 32px;
+  inline-size: 44px;
   min-width: 0;
   overflow: clip;
   transition: inline-size 200ms ease;
@@ -1124,8 +1219,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 .history-toggle, .sidebar-new-question, .sidebar-search-toggle {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   flex: none;
   place-items: center;
   border-radius: 50%;
@@ -1144,9 +1239,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
   gap: 2px;
-  padding-inline-start: 27px;
+  padding-inline-start: 37px;
 }
 .history-heading {
   min-width: 0;
@@ -1257,10 +1352,6 @@ button.history-question[aria-current="true"] { cursor: default; }
     inset: 0;
     background: color-mix(in srgb, var(--ink) 13%, transparent);
   }
-  .evaluation-main > .question-examples { padding-inline: clamp(40px, 8vw, 60px); }
-}
-@media (max-height: 500px) {
-  .question-examples { font-size: clamp(1rem, 2vw, 1.25rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .evaluation-layout .run-history, .history-content { transition: none; }
@@ -1351,9 +1442,17 @@ button.history-question[aria-current="true"] { cursor: default; }
 .attachment-panel-image { display: block; max-inline-size: 100%; block-size: auto; border-radius: 12px; }
 .attachment-panel-image-trigger .attachment-panel-image { max-block-size: 14rem; object-fit: contain; }
 
+.language-control {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
 .language-picker {
   flex: none;
-  margin-inline-start: auto;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: .55rem;
   padding: .35rem .5rem;
@@ -1362,7 +1461,6 @@ button.history-question[aria-current="true"] { cursor: default; }
   font-size: .875rem;
   font-weight: 600;
 }
-.language-picker:focus:not(:focus-visible) { outline: none; }
 .language-picker:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -1370,7 +1468,7 @@ button.history-question[aria-current="true"] { cursor: default; }
 
 @media (prefers-reduced-motion: no-preference) {
   .app-shell {
-    transition: --theme-wash 200ms ease, --theme-gradient-end 200ms ease, color 200ms ease;
+    transition: --theme-wash 200ms ease, color 200ms ease;
   }
   .app-shell :is(.question-card, .history-question, .settings-toggle, .composer-model,
     .model-field select, .provider-settings, .thinking-bubble, .status-working, .thread-question) {

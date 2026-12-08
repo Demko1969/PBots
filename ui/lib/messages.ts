@@ -1,7 +1,13 @@
 // Source strings also serve as keys for shared server messages.
 export const messages: Readonly<Record<string, readonly [english: string, french: string]>> = {
+  "Çalışma alanına geç": ["Skip to workspace", "Aller à l’espace de travail"],
+  "Bir soru, birden çok uzman": ["One question, multiple experts", "Une question, plusieurs experts"],
+  "Uzmanların 20 örnek ERP destek talebini nasıl incelediğini görün.": ["See how the experts review 20 sample ERP support tickets.", "Voyez comment les experts analysent 20 exemples de tickets d’assistance ERP."],
+  "Bir soru sorun veya uzmanların incelemesi için bir dosya ekleyin.": ["Ask a question or attach a file for the experts to review.", "Posez une question ou joignez un fichier à soumettre aux experts."],
+  "Soru": ["Question", "Question"],
+  "Bağımsız uzmanlar": ["Independent experts", "Experts indépendants"],
   "Yerel geçmişe erişilemedi.": ["Local history is unavailable.","L’historique local est inaccessible."],
-  "Seçili AI sağlayıcısı ve model": ["Selected AI provider and model", "Fournisseur et modèle d’IA sélectionnés"],
+  "Örnek değerlendirme": ["Sample evaluation", "Évaluation de démonstration"],
   "Sonraki soru için sağlayıcı ve model": ["Provider and model for the next question", "Fournisseur et modèle pour la prochaine question"],
   "Sağlayıcı seçin": ["Choose a provider", "Choisir un fournisseur"],
   "AI sağlayıcıları": ["AI providers", "Fournisseurs d’IA"],

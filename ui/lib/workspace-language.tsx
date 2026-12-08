@@ -54,10 +54,13 @@ export function useMessages() {
 export function LanguageSelect() {
   const { language, t } = useMessages();
   const changeLanguage = useContext(ChangeLanguageContext);
-  return <select className="language-picker" aria-label={t("Dil")} value={language} onChange={event => changeLanguage(event.target.value as Language)}>
-    {Object.entries(languageNames).map(([code, name]) =>
-      <option key={code} value={code} lang={code}>{name}</option>)}
-  </select>;
+  return <label className="language-control">
+    {t("Dil")}
+    <select className="language-picker" value={language} onChange={event => changeLanguage(event.target.value as Language)}>
+      {Object.entries(languageNames).map(([code, name]) =>
+        <option key={code} value={code} lang={code}>{name}</option>)}
+    </select>
+  </label>;
 }
 
 export function setupGuide(guide: "openai" | "google-docs", language: Language) {

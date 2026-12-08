@@ -79,7 +79,7 @@ function googleDocumentUrl(value: unknown) {
       url.pathname.startsWith("/document/")) return url.href;
 }
 
-const demoModelLabel = "Seçili AI sağlayıcısı ve model";
+const demoModelLabel = "Örnek değerlendirme";
 const themeChoices = {
   default: "PBots Default",
   openai: "OpenAI",
@@ -125,13 +125,6 @@ function formatInline(value: string): ReactNode[] {
 function expertRole(role: string) {
   return /^kimlik\s+açıkla(?:dır|yıcı)?[.!]?$/iu.test(role.trim()) ? "Biyografi Araştırmacısı" : role;
 }
-
-const exampleQuestions = [
-  "ERP geçişinde stok ve finans verilerini nasıl mutabık hale getiririz?",
-  "Talep tahminleri sapıyorsa MRP parametrelerini nasıl yeniden ayarlarız?",
-  "Üç fabrikada üretim planını kapasite ve teslimat kısıtlarına göre nasıl dengeleriz?",
-  "ERP’de siparişten tahsilata kadar hangi kontrolleri otomatikleştirebiliriz?",
-];
 
 function SendSymbol() {
   return (
@@ -1447,6 +1440,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
         if (!dragDepth.current) setDraggingAttachment(false);
       }}
       onDrop={onAttachmentDrop}>
+      <a className="workspace-skip" href="#top">{t("Çalışma alanına geç")}</a>
       {draggingAttachment && canAttach && (
         <div className="attachment-drop-overlay" aria-hidden="true">
           <span>{t("Dosyayı buraya bırakın")}</span>
@@ -1525,25 +1519,47 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
             </ul>
           </div>
         </aside>
-      <div className="evaluation-main" id="top">
+      <div className="evaluation-main" id="top" tabIndex={-1}>
       {!showWorkspace && stage === "idle" && (
-        <div className="question-examples" aria-label={t("Örnek ERP sorusu")}>
-          {exampleQuestions.map((example, index) =>
-            <p key={example} style={{ animationDelay: `${index * 6}s` }}
-              aria-hidden={index > 0}>{t(example)}</p>
-          )}
-        </div>
+        <section className="workspace-intro" aria-labelledby="workspace-title" data-enter>
+          <div className="workspace-intro-copy">
+            <h1 id="workspace-title">{t("Bir soru, birden çok uzman")}</h1>
+            <p>{t(demo ? "Uzmanların 20 örnek ERP destek talebini nasıl incelediğini görün." : "Bir soru sorun veya uzmanların incelemesi için bir dosya ekleyin.")}</p>
+          </div>
+          <ol className="workspace-flow">
+            <li>
+              <span className="workspace-flow-mark" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 5h8m-8 4h5" />
+                </svg>
+              </span>
+              {t("Soru")}
+            </li>
+            <li>
+              <span className="workspace-flow-mark workspace-flow-crew" aria-hidden="true">
+                <AgentIcon agentId={1} /><AgentIcon agentId={2} /><AgentIcon agentId={3} />
+              </span>
+              {t("Bağımsız uzmanlar")}
+            </li>
+            <li>
+              <span className="workspace-flow-mark">
+                <FinalResultIcon confirmed={false} animate={false} />
+              </span>
+              {t("Uzmanların kararı")}
+            </li>
+          </ol>
+        </section>
       )}
       <section className="question-area" hidden={showWorkspace}>
         <div className="question-form question-card" onKeyDown={handleComposerKeyDown}>
         <form id="evaluation-form" className="composer-form" onSubmit={event => { event.preventDefault(); void submitEvaluation(); }}>
+          <label htmlFor="question">{t("Değerlendirilecek soru")}</label>
           {!showWorkspace && attachmentCard}
           <textarea
             id="question"
             readOnly={!!demo}
             onPointerDown={closeComposerPanels}
             onFocus={closeComposerPanels}
-            aria-label={t("Değerlendirilecek soru")}
             ref={questionField}
             value={showQuestionText(question)}
             onChange={event => setQuestion(event.target.value)}
@@ -1565,8 +1581,8 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
           <div className="composer-tools">
             {composerTools}
             {composerModel}
-            <button className="primary-button symbol-send" type="submit" data-running={isBusy} aria-busy={isBusy} aria-label={t("Uzmanları çalıştır")} title={t("Uzmanları çalıştır")} disabled={(!question.trim() && !hasAttachment) || isBusy || savingDocs || attachmentBlocked}>
-              <SendSymbol />
+            <button className="primary-button symbol-send workspace-run" type="submit" data-running={isBusy} aria-busy={isBusy} disabled={(!question.trim() && !hasAttachment) || isBusy || savingDocs || attachmentBlocked}>
+              <SendSymbol />{t("Uzmanları çalıştır")}
             </button>
           </div>
           {questionError && <p className="question-error" role="alert">{t(questionError)}</p>}

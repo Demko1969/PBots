@@ -12,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Ortak Akıl — Multi-Expert Workspace",
     description,
+    other: { "page-type": "software", "site-kind": "software" },
     icons: { icon: "/ortak-akil-lens.svg", shortcut: "/ortak-akil-lens.svg" },
     openGraph: {
       title: "Ortak Akıl",
@@ -24,5 +25,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" data-type="software"><body>{children}</body></html>;
 }
