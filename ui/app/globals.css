@@ -10,6 +10,8 @@
   --blue-soft: #e1f5fc;
   --success: #167b70;
   --success-soft: #e0f3ef;
+  --button-hover-fill: #d7eee3;
+  --button-hover-ink: #176b47;
   --navy: #00536f;
   --topbar-height: 76px;
   --popup-duration: 180ms;
@@ -27,6 +29,12 @@ body {
 }
 button, textarea, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
+
+/* Use the same green feedback in every provider theme. */
+.app-shell :is(button:enabled:not([aria-disabled="true"]), a.text-button, a.docs-link, summary):is(:hover, :focus-visible) {
+  background-color: var(--button-hover-fill);
+  color: var(--button-hover-ink);
+}
 
 @property --theme-wash {
   syntax: "<color>";
@@ -169,7 +177,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .text-button { border: 0; background: transparent; padding: 0; color: var(--blue); font-size: 12px; font-weight: 750; cursor: pointer; }
 .primary-button, .secondary-button { border: 0; cursor: pointer; font-weight: 750; transition: .2s ease; }
 .primary-button { border-radius: 6px; min-width: 170px; height: 46px; padding: 0 18px; color: white; background: var(--blue); display: flex; align-items: center; justify-content: center; gap: 16px; }
-.primary-button:hover:not(:disabled) { background: var(--navy); transform: translateY(-1px); }
+.primary-button:hover:enabled { transform: translateY(-1px); }
 .primary-button:disabled { cursor: not-allowed; opacity: .55; }
 .primary-button[aria-busy="true"] { cursor: wait; opacity: 1; }
 .workspace { align-items: start; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); background: var(--card); }
@@ -179,7 +187,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .agent-count { border: 1px solid var(--line); border-radius: 20px; min-width: 44px; padding: 7px 10px; text-align: center; font-size: 11px; font-weight: 800; }
 .agent-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin-top: 16px; }
 .agent-card { width: 100%; min-height: 58px; padding: 9px 10px; display: grid; grid-template-columns: 36px 1fr 12px; gap: 11px; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: inherit; text-align: left; cursor: pointer; transition: .2s ease; }
-.agent-card:hover { background: rgba(255,255,255,.52); }
 .agent-card.selected { background: var(--card); border-color: var(--blue); box-shadow: 0 5px 22px color-mix(in srgb, var(--ink) 6%, transparent); }
 .final-card .agent-number { background: var(--blue); color: white; border-color: var(--blue); }
 .agent-number { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800; }
@@ -235,7 +242,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   color: var(--navy);
   cursor: pointer;
 }
-.diagram-action:is(:hover, :focus-visible) { background: var(--blue-soft); }
 .diagram-action svg { width: 20px; height: 20px; }
 .diagram-close { font-size: 1.5rem; line-height: 1; }
 .solution-diagram { margin: 0; padding: clamp(12px, 3vw, 28px); overflow: auto; }
@@ -245,7 +251,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .result-actions { padding-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; }
 
 .secondary-button, .docs-link { min-height: 42px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--navy); background: transparent; color: var(--navy); text-decoration: none; font-size: 12px; font-weight: 800; }
-.secondary-button:hover, .docs-link:hover { background: var(--navy); color: white; }
 .summary-meta { display: flex; flex-wrap: wrap; gap: 8px; padding: 22px 0 6px; }
 .summary-meta span { background: var(--blue-soft); padding: 7px 11px; border-radius: 20px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; font-weight: 750; }
 .task-note {
@@ -595,7 +600,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   font-size: 1rem;
   cursor: pointer;
 }
-.history-delete:hover:enabled { background: var(--blue-soft); }
 .evaluation-layout .evaluation-options { padding: 12px 16px; border: 0; }
 .evaluation-options .setup-panel { padding: 16px; }
 
@@ -743,12 +747,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   border-radius: 50%;
 }
 .primary-button.symbol-send:enabled:is(:hover, :focus-visible) {
-  background: var(--blue-soft);
   transform: none;
-}
-.primary-button.symbol-send[data-running="true"]:enabled:is(:hover, :focus-visible) {
-  color: #b51f32;
-  background: #b51f3210;
 }
 .send-symbol {
   position: relative;
@@ -942,7 +941,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   cursor: pointer;
 }
 .result-export svg { width: 17px; height: 17px; }
-.result-export:is(:hover, :focus-visible) { background: var(--blue-soft); }
 .result-export:is(:hover, :focus-visible) .expert-tooltip { display: block; }
 .result-export:disabled { opacity: .55; cursor: wait; }
 .progress-expert.robot-done {
@@ -956,7 +954,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 .progress-expert:not(.robot-done) { --robot-fill: #eef2f5; }
 :is(.result-experts button, .progress-expert) { border-radius: 50%; }
-:is(.result-experts button, .progress-expert):is(:hover, :focus-visible) { background: var(--blue-soft); }
 
 .evaluation-layout {
   height: calc(100dvh - var(--topbar-height));
@@ -1035,7 +1032,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   font-size: 20px;
   border-radius: 50%;
 }
-.composer-tools .settings-toggle:is(:hover, [aria-expanded="true"]) { background: var(--blue-soft); }
+.composer-tools .settings-toggle[aria-expanded="true"] { background: var(--blue-soft); }
 
 .evaluation-layout .question-card > .composer-panel {
   position: absolute;
@@ -1112,7 +1109,19 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   overflow: clip;
   transition: inline-size 200ms ease;
 }
-.evaluation-layout .run-history[data-open="true"] { inline-size: var(--history-width); }
+.evaluation-layout .run-history[data-open="true"] {
+  align-self: stretch;
+  inline-size: var(--history-width);
+}
+.run-history[data-open="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 1px;
+  background: rgb(104 113 120 / 25%);
+  pointer-events: none;
+}
 .history-toggle, .sidebar-new-question, .sidebar-search-toggle {
   display: grid;
   width: 32px;
@@ -1147,9 +1156,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   white-space: nowrap;
   font-size: .875rem;
   font-weight: 650;
-}
-.run-history :is(.history-toggle, .sidebar-new-question, .sidebar-search-toggle):hover:enabled {
-  background: var(--blue-soft);
 }
 .history-search-field { display: grid; grid-template-rows: 0fr; opacity: 0; }
 .history-search-field[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
@@ -1188,7 +1194,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-button.history-question:is([aria-current="true"], :hover:enabled) { background: var(--blue-soft); }
+button.history-question[aria-current="true"] { background: var(--blue-soft); }
 button.history-question[aria-current="true"] { cursor: default; }
 .history-management { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
 .history-management > summary {

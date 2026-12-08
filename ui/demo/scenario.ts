@@ -19,6 +19,7 @@ const table = parseCsv(csv.text, csv.name);
 const index = (name: string) => table.columns.indexOf(name);
 const overdue = table.rows.filter(row => Number(row[index("cozum_saat")]) > Number(row[index("sla_hedef_saat")]));
 const reopened = overdue.filter(row => row[index("yeniden_acildi")] === "1");
+const reopenedIds = reopened.map(row => row[index("talep_no")]).join(", ");
 const moduleBreaches = (module: string) => overdue.filter(row => row[index("modul")] === module).length;
 const production = moduleBreaches("Üretim");
 const finance = moduleBreaches("Finans");
@@ -69,9 +70,21 @@ const turns: TurnCopy[] = [
           "Repère les tickets en retard qui ont été rouverts et précise quelle étape du support examiner.",
         ],
         answer: [
-          `SLA hedefini aşan ${overdue.length} talebin ${reopened} tanesi yeniden açıldı. Kayıtlar, yeniden açılmanın gecikmeye neden olup olmadığını göstermiyor. Üretim ve Finans’ta her talebin kapatılmadan önce nasıl doğrulandığını ve neden yeniden açıldığını inceleyin.`,
-          `${reopened} of the ${overdue.length} overdue tickets were reopened. The records do not establish whether reopening caused the delays. Review how Production and Finance verified each fix before closing the ticket, and why it was reopened.`,
-          `${overdue.length} tickets étaient en retard et ${reopened} d’entre eux ont été rouverts. Les données ne permettent pas de déterminer si la réouverture a causé le retard. Vérifiez comment les équipes Production et Finance ont validé la résolution avant la clôture, puis pourquoi chaque ticket a été rouvert.`,
+          `SLA hedefini aşan ${overdue.length} talebin ${reopened.length} tanesi yeniden açıldı.
+
+**Yeniden açılan talepler** — ${reopenedIds}
+
+Üretim ve Finans ekiplerinin her çözümü kapatmadan önce nasıl doğruladığını ve taleplerin neden yeniden açıldığını inceleyin. Yeniden açılmanın gecikmede payı olup olmadığını değerlendirmek için talep geçmişindeki yeniden açılma zamanlarını SLA süreleriyle karşılaştırın.`,
+          `${reopened.length} of the ${overdue.length} overdue tickets were reopened.
+
+**Reopened tickets** — ${reopenedIds}
+
+Review how Production and Finance verified each fix before closing the ticket and why it was reopened. Use the ticket history to compare reopening times with the SLA deadlines and see whether reopening contributed to the delays.`,
+          `${overdue.length} tickets étaient en retard et ${reopened.length} d’entre eux ont été rouverts.
+
+**Tickets rouverts** — ${reopenedIds}
+
+Vérifiez comment les équipes Production et Finance ont validé chaque résolution avant la clôture et pourquoi les tickets ont été rouverts. Consultez l’historique des tickets pour comparer les dates de réouverture aux échéances du SLA et déterminer si la réouverture a contribué aux retards.`,
         ],
       },
       {
