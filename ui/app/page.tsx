@@ -1632,8 +1632,6 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
             <div className="thread-composer question-card demo-install">
               <p>{t("Demoyu beğendiyseniz Ortak Akıl’ı bilgisayarınıza kurup kendi dosyalarınızla kendi sorularınızı sorabilirsiniz.")}</p>
               <a className="text-button" href={demo.installationUrl} target="_blank" rel="noreferrer">{t("Kurulum rehberini aç")}</a>
-              <div className="composer-tools">{composerTools}{composerModel}</div>
-              {composerPanels}
             </div>
           ) : <div className="thread-composer question-card" data-busy={isBusy} onKeyDown={handleComposerKeyDown}>
             <form id="follow-up-form" className="composer-form" onSubmit={event => {
@@ -1650,8 +1648,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
                   if ((followUpQuestion.trim() || hasAttachment) && !savingDocs) event.currentTarget.form?.requestSubmit();
                 }} />}
               <div className="composer-tools">
-                {composerTools}
-                {composerModel}
+                {!isBusy && <>{composerTools}{composerModel}</>}
                 <button type={isBusy ? "button" : "submit"} className="primary-button symbol-send"
                   data-running={isBusy} data-spinning={isBusy}
                   aria-label={isBusy ? t("Değerlendirmeyi durdur") : t("Takip sorusunu gönder")}
@@ -1662,7 +1659,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
                 </button>
               </div>
             </form>
-            {composerPanels}
+            {!isBusy && composerPanels}
           </div>}
         </section>
       )}
