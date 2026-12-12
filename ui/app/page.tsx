@@ -135,12 +135,19 @@ const exampleQuestions = [
 
 function SendSymbol() {
   return (
-    <span className="send-symbol" aria-hidden="true">
-      <span className="send-symbol-blade send-symbol-blade-top" />
-      <span className="send-symbol-blade send-symbol-blade-right" />
-      <span className="send-symbol-blade send-symbol-blade-bottom" />
-      <span className="send-symbol-blade send-symbol-center" />
-    </span>
+    <svg className="send-symbol" viewBox="0 0 131 117" aria-hidden="true">
+      {[
+        ["send-symbol-blade-top", "M19 70 49 17C58 0 77-3 86 16 77 37 54 53 45 64q-4 5-3 10-13-5-23-4Z"],
+        ["send-symbol-blade-right", "m92 28 33 55c10 17-6 31-24 30 2-10-3-19-7-29L77 46q10-10 15-18Z"],
+        ["send-symbol-blade-bottom", "m83 87 6 15c3 7-2 11-11 11H21C11 113 3 106 3 96s11-17 22-15l38 8q15 4 20-2Z"],
+        ["send-symbol-center", "M74 70.5a8.5 8.5 0 1 0-17 0 8.5 8.5 0 1 0 17 0Z"],
+      ].map(([piece, path]) => (
+        <g key={piece} className={`send-symbol-blade ${piece}`}>
+          <path d={path} fill="none" stroke="currentColor" strokeWidth="4.4" strokeLinejoin="round" />
+          <path className="send-symbol-fill" d={path} fill="currentColor" />
+        </g>
+      ))}
+    </svg>
   );
 }
 
