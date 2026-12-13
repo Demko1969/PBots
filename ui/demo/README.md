@@ -1,4 +1,4 @@
-# Ortak Akıl browser demo
+# PBots browser demo
 
 The [GitHub Pages demo](https://demko1969.github.io/PBots/) uses the main
 chat interface and a prepared ERP support scenario. Choose English, French, or
@@ -30,11 +30,11 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory output/web-demo
 ```
 
 Open [the local preview](http://127.0.0.1:4173/). To check the GitHub Pages
-project path, serve `index.html` and `assets/` under `/ortak-akil/`.
+project path, serve `index.html` and `assets/` under `/PBots/`.
 
 ## Publish to GitHub Pages
 
 The Pages workflow builds and tests the demo on pull requests and on every push
 to `main`. Set **Settings → Pages → Source → GitHub Actions** in `Demko1969/PBots`
 to publish the demo automatically after the checks pass on `main`. You can also
-run **Actions → Ortak Akıl web demo → Run workflow** on `main`.
+run **Actions → PBots web demo → Run workflow** on `main`.

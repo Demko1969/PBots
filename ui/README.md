@@ -1,4 +1,4 @@
-# Ortak Akıl web app
+# PBots web app
 
 See the [main guide](../README.md) for Docker or the [manual installation
 steps](../deployment/README.md#standalone-with-an-existing-local-n8n)

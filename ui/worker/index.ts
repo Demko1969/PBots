@@ -1,4 +1,4 @@
-/** Cloudflare Worker entry point for the Ortak Akıl interface. */
+/** Cloudflare Worker entry point for the PBots interface. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 

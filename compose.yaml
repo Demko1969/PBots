@@ -1,4 +1,4 @@
-name: ortak-akil
+name: pbots
 services:
   n8n:
     build:
@@ -32,7 +32,7 @@ services:
       GENERIC_TIMEZONE: ${TZ:-Europe/Paris}
     volumes:
       - n8n_data:/home/node/.n8n
-      - internal_access:/run/ortak-akil
+      - internal_access:/run/pbots
     tmpfs:
       - /tmp:mode=1777
     healthcheck:
@@ -54,7 +54,7 @@ services:
     environment:
       N8N_WEBHOOK_BASE_URL: http://n8n:5678/webhook
       APP_ALLOWED_ORIGINS: http://localhost:${APP_PORT:-3000},http://127.0.0.1:${APP_PORT:-3000}
-      INTERNAL_TOKEN_FILE: /run/ortak-akil/token
+      INTERNAL_TOKEN_FILE: /run/pbots/token
       HISTORY_DB_PATH: /app/history/evaluations.sqlite
       SETUP_SERVICE_URL: http://n8n:5689
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5-mini}
@@ -67,7 +67,7 @@ services:
       start_period: 10s
       retries: 30
     volumes:
-      - internal_access:/run/ortak-akil:ro
+      - internal_access:/run/pbots:ro
       - evaluation_history:/app/history
     depends_on:
       n8n:

@@ -1,6 +1,6 @@
 Connect to OpenAI
 
-With Docker, create your local n8n owner account first. Return to Ortak Akıl,
+With Docker, create your local n8n owner account first. Return to PBots,
 open Settings, and enter your OpenAI API key. Setup saves the key in n8n's
 credential store and generates a separate token for local webhook access.
 

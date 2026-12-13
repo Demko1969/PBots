@@ -11,18 +11,32 @@ import { generate, ProviderError, testProvider } from './provider-adapters.mjs';
 import { openProviderSettings, validProviderKey } from './provider-settings.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const marker = '/home/node/.n8n/ortak-akil-installed.json';
-const tokenFile = '/run/ortak-akil/token';
+const marker = '/home/node/.n8n/pbots-installed.json';
+const legacyMarker = '/home/node/.n8n/ortak-akil-installed.json';
+const tokenFile = '/run/pbots/token';
 try { await writeFile(tokenFile, randomBytes(32).toString('hex'), { flag: 'wx', mode: 0o600 }); }
 catch (error) { if (error.code !== 'EEXIST') throw error; }
 const internalToken = (await readFile(tokenFile, 'utf8')).trim();
 if (!/^[a-f0-9]{64}$/.test(internalToken)) throw new Error('Internal access token is invalid. Restore the access-token volume from backup.');
-const webhookCredential = { id: WEBHOOK_CREDENTIAL_ID, name: 'Ortak Akıl internal access', type: 'httpHeaderAuth', data: { name: 'X-Multi-Agent-Key', value: internalToken } };
+const webhookCredential = { id: WEBHOOK_CREDENTIAL_ID, name: 'PBots internal access', type: 'httpHeaderAuth', data: { name: 'X-Multi-Agent-Key', value: internalToken } };
 const assessmentVersion = 17;
 const authVersion = 2;
 const providerVersion = 1;
 const providerSettings = await openProviderSettings('/home/node/.n8n/pbots-providers.json', internalToken);
-let configured = await access(marker).then(() => true, () => false);
+let configured;
+try {
+  await access(marker);
+  configured = true;
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+  try {
+    await rename(legacyMarker, marker);
+    configured = true;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    configured = false;
+  }
+}
 let setupPhase = null;
 let shuttingDown = false;
 let child;
@@ -87,7 +101,7 @@ async function ownerSetupRequired() {
 }
 
 async function install() {
-  const directory = await mkdtemp('/tmp/ortak-akil-');
+  const directory = await mkdtemp('/tmp/pbots-');
   try {
     await stopN8n();
     const credentialsFile = join(directory, 'credentials.json');
@@ -124,7 +138,7 @@ function json(response, status, data) {
 if (configured) {
   const installation = JSON.parse(await readFile(marker, 'utf8'));
   if (installation.authVersion !== authVersion) {
-    const directory = await mkdtemp('/tmp/ortak-akil-auth-');
+    const directory = await mkdtemp('/tmp/pbots-auth-');
     try {
       const credentialFile = join(directory, 'credential.json');
       await writeFile(credentialFile, JSON.stringify([webhookCredential]), { mode: 0o600 });
@@ -161,7 +175,7 @@ if (configured) {
 if (configured) {
   const installation = JSON.parse(await readFile(marker, 'utf8'));
   if (installation.assessmentVersion !== assessmentVersion) {
-    const directory = await mkdtemp('/tmp/ortak-akil-assessment-');
+    const directory = await mkdtemp('/tmp/pbots-assessment-');
     try {
       const workflowFile = join(directory, 'workflows.json');
       await cli(['export:workflow', '--all', `--output=${workflowFile}`]);

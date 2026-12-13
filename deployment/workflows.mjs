@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+// Installed workflows and provider migrations refer to these persisted n8n IDs.
 export const WEBHOOK_CREDENTIAL_ID = 'ortakAkilWebhook';
 export const OPENAI_CREDENTIAL_ID = 'ortakAkilOpenAi';
 export const WORKFLOW_FILES = [
@@ -14,7 +15,7 @@ export function secureWebhooks(workflow) {
   for (const node of workflow.nodes) {
     if (node.type === 'n8n-nodes-base.webhook') {
       node.parameters.authentication = 'headerAuth';
-      node.credentials = { ...node.credentials, httpHeaderAuth: { id: WEBHOOK_CREDENTIAL_ID, name: 'Ortak Akıl internal access' } };
+      node.credentials = { ...node.credentials, httpHeaderAuth: { id: WEBHOOK_CREDENTIAL_ID, name: 'PBots internal access' } };
     }
     if (node.type === '@n8n/n8n-nodes-langchain.chatTrigger') {
       node.parameters.public = false;
@@ -33,7 +34,7 @@ export function routeProviderRequests(workflow) {
     if (node.type !== 'n8n-nodes-base.httpRequest' ||
         !['https://api.openai.com/v1/responses', PROVIDER_ENDPOINT].includes(node.parameters.url)) continue;
     node.parameters.url = PROVIDER_ENDPOINT;
-    node.credentials = { ...node.credentials, httpHeaderAuth: { id: WEBHOOK_CREDENTIAL_ID, name: 'Ortak Akıl internal access' } };
+    node.credentials = { ...node.credentials, httpHeaderAuth: { id: WEBHOOK_CREDENTIAL_ID, name: 'PBots internal access' } };
     found = true;
   }
   return found;

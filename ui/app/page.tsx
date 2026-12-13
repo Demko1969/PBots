@@ -37,7 +37,7 @@ export type DemoScenario = {
 type Stage = "idle" | "planning" | "working" | "judging" | "complete" | "cancelled" | "error";
 type HistoryGroup = { key: string; question: string; completed: boolean };
 
-const historyKey = "ortak-akil.history.v1";
+const legacyHistoryKey = "ortak-akil.history.v1";
 
 async function historyRequest<T>(body: Record<string, unknown>): Promise<T> {
   const response = await appRequest("/api/history", {
@@ -56,11 +56,11 @@ let migration: Promise<void> | undefined;
 async function importBrowserHistory() {
   if (isDemoTransport) return;
   let entries: SavedRun[];
-  try { entries = JSON.parse(localStorage.getItem(historyKey) ?? "[]"); }
+  try { entries = JSON.parse(localStorage.getItem(legacyHistoryKey) ?? "[]"); }
   catch { return; }
   if (!Array.isArray(entries) || !entries.length) return;
   for (const run of entries) await historyRequest({ action: "import", run });
-  try { localStorage.removeItem(historyKey); } catch { /* Imports are idempotent. */ }
+  try { localStorage.removeItem(legacyHistoryKey); } catch { /* Imports are idempotent. */ }
 }
 
 async function readHistory<T>(query: Record<string, unknown>) {
@@ -720,7 +720,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
   const presentation = useMemo(() => demo?.presentation(language), [demo, language]);
   const showQuestionText = (text: string) => presentation?.question(text) ?? text;
   const previewNumber = new Intl.NumberFormat(language, { maximumSignificantDigits: 6 });
-  const pageTitle = t(demo ? "Ortak Akıl | Tarayıcı demosu" : "Ortak Akıl — Çoklu Uzman Karar Alanı");
+  const pageTitle = t(demo ? "PBots | Tarayıcı demosu" : "PBots — Çoklu Uzman Karar Alanı");
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = pageTitle;
@@ -1637,7 +1637,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
           </div>
           {demo && result && activeRecord?.question === demo.followUps.at(-1)?.question ? (
             <div className="thread-composer question-card demo-install">
-              <p>{t("Demoyu beğendiyseniz Ortak Akıl’ı bilgisayarınıza kurup kendi dosyalarınızla kendi sorularınızı sorabilirsiniz.")}</p>
+              <p>{t("Demoyu beğendiyseniz PBots’u bilgisayarınıza kurup kendi dosyalarınızla kendi sorularınızı sorabilirsiniz.")}</p>
               <a className="text-button" href={demo.installationUrl} target="_blank" rel="noreferrer">{t("Kurulum rehberini aç")}</a>
             </div>
           ) : <div className="thread-composer question-card" data-busy={isBusy} onKeyDown={handleComposerKeyDown}>

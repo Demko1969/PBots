@@ -1,4 +1,4 @@
-# Ortak Akıl · Multi-Expert Workspace
+# PBots · Multi-Expert Workspace
 
 **[Try the browser demo on GitHub Pages](https://demko1969.github.io/PBots/)**
 
@@ -18,7 +18,7 @@ cd PBots
 bash scripts/start.sh
 ```
 
-On Windows, run `scripts/start.cmd`. The launcher builds the containers from source. Then [open Ortak Akıl](http://localhost:3000), select **Settings**, and follow the link to create your local n8n owner account. Return to Ortak Akıl, select a provider, and enter its API key to install the eight workflows.
+On Windows, run `scripts/start.cmd`. The launcher builds the containers from source. Then [open PBots](http://localhost:3000), select **Settings**, and follow the link to create your local n8n owner account. Return to PBots, select a provider, and enter its API key to install the eight workflows.
 
 Attach [the sample CSV](ui/tests/fixtures/support.csv) and enter “Where are our ERP support tickets missing their SLA, and what should we fix first?” to try the demo’s input in the local app. Live evaluations use your selected provider’s API account. Optional Google Docs export requires a Google connection.
 
@@ -38,7 +38,7 @@ In the Docker installation, open **Settings → AI providers** to test and save 
 
 ## Evaluation history
 
-Docker stores results, expert responses, diagrams, and Google Docs links in the `evaluation_history` volume. Manual installations use `~/.ortak-akil/evaluations.sqlite` by default. Browsers connected to the same local installation share that history. Older browser history is imported when each browser first connects.
+Docker stores results, expert responses, diagrams, and Google Docs links in the `evaluation_history` volume. Manual installations use `~/.pbots/evaluations.sqlite` by default. Browsers connected to the same local installation share that history. Older browser history is imported when each browser first connects.
 
 Submitting the same question, provider, model, and attachment can reopen a saved result. Open an unfinished evaluation in the sidebar or select **Resume evaluation** under the history entries in Settings to continue with its original model and saved stage results. Calls that were still in flight may repeat. Follow-up questions use the conversation and relevant attachment context and are saved in the same thread.
 

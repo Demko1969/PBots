@@ -5,11 +5,11 @@ import { browserLanguage, languageNames, type Language } from "./language";
 import { messages } from "./messages";
 
 const LanguageContext = createContext<Language>("tr");
-const storageKey = "ortak-akil.language";
+const storageKey = "pbots.language";
 
 function storedLanguage(): Language {
   try {
-    const saved = localStorage.getItem(storageKey);
+    const saved = localStorage.getItem(storageKey) ?? localStorage.getItem("ortak-akil.language");
     if (saved && Object.hasOwn(languageNames, saved)) return saved as Language;
   } catch { /* The language selector also works without browser storage. */ }
   return browserLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
