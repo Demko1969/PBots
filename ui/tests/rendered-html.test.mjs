@@ -23,6 +23,8 @@ test("server-renders the multi-agent workspace", async () => {
   const html = await response.text();
   assert.match(html, /<title>PBots/);
   assert.match(html, /<meta property="og:title" content="PBots"/);
+  assert.match(html, /<meta property="og:description" content="A workspace that assigns questions/);
+  assert.doesNotMatch(html, /(?:og|twitter):image\b|summary_large_image/);
   assert.match(html, /<link[^>]* rel="icon" href="\/pbots-lens\.svg"/);
   assert.match(html, /Question to evaluate/);
   assert.match(html, /<html lang="en"/);
