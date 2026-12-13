@@ -7,14 +7,14 @@ from subprocess import run
 root = Path(__file__).resolve().parent.parent
 output = root / 'output' / 'release'
 output.mkdir(parents=True, exist_ok=True)
-archive = output / 'ortak-akil-source.zip'
+archive = output / 'pbots-source.zip'
 source = [
     '.dockerignore', '.env.example', '.gitignore', 'README.md', 'PROJECT_SPEC.md',
     'SECURITY.md', 'compose.yaml', 'package.json', 'deployment', 'scripts',
     'workflows', 'ui',
 ]
 run([
-    'git', '-C', str(root), 'archive', '--format=zip', '--prefix=ortak-akil/',
+    'git', '-C', str(root), 'archive', '--format=zip', '--prefix=pbots/',
     f'--output={archive}', 'HEAD', '--', *source,
 ], check=True)
 checksum = sha256(archive.read_bytes()).hexdigest()

@@ -225,7 +225,7 @@ export function downloadSolutionDiagram(svg: string) {
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "ortak-akil-cozum-diyagrami.svg";
+  link.download = "pbots-cozum-diyagrami.svg";
   document.body.append(link);
   link.click();
   link.remove();

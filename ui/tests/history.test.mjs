@@ -81,7 +81,7 @@ test("demo history follows the shared thread contract", async () => {
 });
 
 test("SQLite history follows the shared thread contract and preserves leases and redaction", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "ortak-akil-history-"));
+  const directory = await mkdtemp(join(tmpdir(), "pbots-history-"));
   process.env.HISTORY_DB_PATH = join(directory, "history.sqlite");
   try {
     const root = {

@@ -37,6 +37,14 @@ commands. Review any logs locally before sharing them.
 
 ### Updating an existing Docker installation
 
+If the installation predates the PBots rename, set
+`COMPOSE_PROJECT_NAME=ortak-akil` in the launcher environment on each rebuild,
+restart, or Compose command. This reuses the existing n8n data, token and
+history volumes. On macOS or Linux, run
+`COMPOSE_PROJECT_NAME=ortak-akil bash scripts/start.sh`. On Windows, run
+`set COMPOSE_PROJECT_NAME=ortak-akil` in Command Prompt before running
+`scripts\start.cmd`.
+
 Back up the volumes and rebuild with the launcher. The authentication migration
 updates the installed UI triggers and restricts the packaged chat trigger to
 the editor. The provider migration imports the existing OpenAI credential into
@@ -97,8 +105,9 @@ installation, unpublish the old UI webhooks and any public chat workflow.
 
 Open [the UI](http://127.0.0.1:3000). `pnpm start` binds to loopback and loads
 the server settings from `ui/.env.local`. History and duplicate-run locks use
-`~/.ortak-akil/evaluations.sqlite` by default. Set `HISTORY_DB_PATH` to an
-absolute path if moving data or preserving an existing standalone database.
+`~/.pbots/evaluations.sqlite` by default. An existing database at
+`~/.ortak-akil/evaluations.sqlite` is reused when the PBots database does not
+exist. Set `HISTORY_DB_PATH` to an absolute path to choose a database explicitly.
 Use a private directory. Run a question twice to verify the history result is
 reused when eligible.
 

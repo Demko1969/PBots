@@ -10,16 +10,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = "A workspace that assigns questions to independent AI experts and combines their findings into one answer.";
 
   return {
-    title: "Ortak Akıl — Multi-Expert Workspace",
+    title: "PBots — Multi-Expert Workspace",
     description,
-    icons: { icon: "/ortak-akil-lens.svg", shortcut: "/ortak-akil-lens.svg" },
+    icons: { icon: "/pbots-lens.svg", shortcut: "/pbots-lens.svg" },
     openGraph: {
-      title: "Ortak Akıl",
+      title: "PBots",
       description,
       type: "website",
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: "Ortak Akıl — Multi-expert workspace" }],
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: "PBots — Multi-expert workspace" }],
     },
-    twitter: { card: "summary_large_image", title: "Ortak Akıl", description, images: [imageUrl] },
+    twitter: { card: "summary_large_image", title: "PBots", description, images: [imageUrl] },
   };
 }
 

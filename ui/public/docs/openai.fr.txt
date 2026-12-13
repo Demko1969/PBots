@@ -1,7 +1,7 @@
 Connexion à OpenAI
 
 Avec Docker, créez d’abord le compte administrateur de votre instance n8n
-locale. Revenez dans Ortak Akıl, ouvrez les paramètres et saisissez votre clé
+locale. Revenez dans PBots, ouvrez les paramètres et saisissez votre clé
 API OpenAI. La configuration enregistre la clé dans le coffre d’identifiants
 de n8n et génère un jeton distinct pour l’accès local aux webhooks.
 

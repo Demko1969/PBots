@@ -1,4 +1,4 @@
-# Ortak Akıl technical contract
+# PBots technical contract
 
 ## Evaluation flow
 
