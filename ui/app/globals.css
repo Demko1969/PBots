@@ -1240,6 +1240,7 @@ button.history-question[aria-current="true"] { background: #e9ebed; cursor: defa
 .history-disclosure-content { display: flow-root; }
 .history-records { position: relative; margin-top: 8px; overflow-wrap: anywhere; }
 .history-record-heading { color: var(--ink); font-size: .9rem; font-weight: 500; padding: 4px 26px 4px 0; }
+.history-record-heading:hover { box-shadow: 0 0 0 3px var(--button-hover-fill); }
 .history-main-meta { display: block; margin-top: 2px; color: var(--muted); font-size: .75rem; font-weight: 400; }
 .history-records > .history-delete { inset-block-start: 2px; }
 .history-runs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; list-style: none; margin: 6px 5px 8px 12px; padding: 0 0 0 10px; border-inline-start: 1px solid var(--line); }
