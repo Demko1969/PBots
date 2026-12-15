@@ -1239,7 +1239,7 @@ button.history-question[aria-current="true"] { background: #e9ebed; cursor: defa
 .history-management[open] > summary::after { content: "−" / ""; }
 .history-disclosure-content { display: flow-root; }
 .history-records { position: relative; margin-top: 8px; overflow-wrap: anywhere; }
-.history-record-heading { color: var(--ink); font-size: .9rem; font-weight: 500; padding: 4px 26px 4px 0; }
+.history-record-heading { color: var(--ink); font-size: .9rem; font-weight: 500; margin-left: -6px; padding: 4px 26px 4px 6px; }
 .history-record-heading:hover { box-shadow: 0 0 0 3px var(--button-hover-fill); }
 .history-main-meta { display: block; margin-top: 2px; color: var(--muted); font-size: .75rem; font-weight: 400; }
 .history-records > .history-delete { inset-block-start: 2px; }
