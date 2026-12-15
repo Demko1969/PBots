@@ -37,9 +37,9 @@ test("server-renders the multi-agent workspace", async () => {
   assert.match(html, /<select[^>]+aria-label="Provider and model for the next question"/);
   assert.match(html, /<main[^>]+data-theme="default"/);
   assert.match(html, /<svg[^>]+class="brand-logo"[^>]+aria-hidden="true">/);
-  assert.match(html, /<select[^>]+id="appearance-theme"/);
+  assert.match(html, /<fieldset class="appearance"><legend>Appearance<\/legend>/);
   for (const theme of ["PBots Default", "OpenAI", "Claude", "Gemini", "Follow model"]) {
-    assert.match(html, new RegExp(`>${theme}</option>`));
+    assert.match(html, new RegExp(`<input type="radio"[^>]+name="appearance"[^>]*><span[^>]*></span><span>${theme}</span>`));
   }
   assert.doesNotMatch(html, /datalist|csv-delimiter|<footer|UTF-8 ·/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Your site is taking shape/i);
