@@ -85,11 +85,11 @@ const themeChoices = {
   openai: "OpenAI",
   claude: "Claude",
   gemini: "Gemini",
+  follow: "Modeli izle",
 } as const;
-type Palette = keyof typeof themeChoices;
-type Appearance = Palette | "follow";
+type Appearance = keyof typeof themeChoices;
 
-function isPalette(value: string): value is Palette {
+function isAppearance(value: string): value is Appearance {
   return Object.hasOwn(themeChoices, value);
 }
 
@@ -826,7 +826,7 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
     const restore = window.setTimeout(() => {
       try {
         const stored = localStorage.getItem("pbots.appearance");
-        if (stored && (isPalette(stored) || (!demo && stored === "follow"))) setAppearance(stored);
+        if (stored && isAppearance(stored) && (!demo || stored !== "follow")) setAppearance(stored);
       } catch { /* The current theme still works without browser storage. */ }
     }, 0);
     return () => window.clearTimeout(restore);
@@ -1384,19 +1384,26 @@ function WorkspaceContent({ demo }: { demo?: DemoScenario }) {
     <div id="evaluation-settings" className="composer-panel evaluation-options"
       data-open={settingsOpen} inert={!settingsOpen} aria-labelledby="evaluation-settings-title">
     <h2 className="composer-panel-title" id="evaluation-settings-title">{t("Ayarlar")}</h2>
-    <div className="model-field">
-      <label htmlFor="appearance-theme">{t("Görünüm")}</label>
-      <select id="appearance-theme" value={appearance} onChange={event => {
-        const value = event.target.value;
-        if (!isPalette(value) && (demo || value !== "follow")) return;
-        setAppearance(value);
-        try { localStorage.setItem("pbots.appearance", value); } catch { /* Appearance is still applied. */ }
-      }}>
-        {Object.entries(themeChoices).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
-        {!demo && <option value="follow">{t("Modeli izle")}</option>}
-      </select>
+    <fieldset className="appearance">
+      <legend>{t("Görünüm")}</legend>
+      {(Object.keys(themeChoices) as Appearance[]).map(value => {
+        if (demo && value === "follow") return null;
+        return <label key={value}>
+          <input type="radio" name="appearance" className="sr-only" value={value}
+            checked={appearance === value} onChange={() => {
+              setAppearance(value);
+              try { localStorage.setItem("pbots.appearance", value); } catch { /* Appearance is still applied. */ }
+            }} />
+          <span className="palette-preview" data-palette={value} aria-hidden="true" />
+          <span>{t(themeChoices[value])}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m3 8 3 3 7-7" />
+          </svg>
+        </label>;
+      })}
       {demo && <small>{t(demoModelLabel)}</small>}
-    </div>
+    </fieldset>
     {!demo && <Setup onStatus={setSetup} />}
     {historyGroups.length > 0 && <HistoryDisclosure className="history-management" summary={<h2>{t("Değerlendirme kayıtları")}</h2>}>
       {historyError && <p className="history-error" role="status">{t(historyError)}</p>}
